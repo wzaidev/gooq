@@ -84,4 +84,11 @@ Completed and tested in `d594a7c` plus follow-up work:
 
 Additional completed: `FetchGroupExtraInfoResult.IsWholeMuted` now requests/decodes `shutUpAllTimestamp` and computes whole-mute state (covers fetchWholeMute).
 
-Remaining: full Collection CRUD/download API, typed group-album read-only metadata API, RawSsoPacket public observation API, typed Dataline parser/events/download API, optional Milky/JS/Yogurt bridge decisions.
+Collection API completed against Acidify 2.0's Weiyun Collector protocol (`internal/context/WeiyunCollectorTransport.kt`, `api/CollectionApi.kt`, `internal/proto/collection/*.kt`):
+
+- Added full collection protobuf schemas in `protocol/schemas/acidify/collection_*.go` with request-field presence matching Kotlin's no-default fields (zero values are not elided).
+- Replaced the old TS `web.GetCollectionList` implementation with upstream cmd 20000 framing: magic `0x20130329`, version 1, `WeiyunMsgHeadReq` (appId 1600001602, version 1552, loginType 27, major/minor 8/9), cookie `appid=1600001602`, and `WeiyunMsgBodyReq/Rsp`.
+- Implemented `FetchCollectionItems`, `FetchCollectionContents`, `FetchCollectionFullItems`, `FetchCollectionCustomGroups`, `FetchCollectionGroupMappings`, `FetchCollectionUserInfo`, `ApplyCollectionFileDownload`, `CreateCollectionTextItem`, `CreateCollectionMediaItem` (reserved unsupported error matching Acidify), `EditCollectionItem`, and `DeleteCollectionItems` in `web/collection.go`, plus `PCClient` wrappers in `client/collection.go`.
+- Added wire/mapping/error tests for every command, including unsigned custom-group timestamp conversion, rich-media parsing, hex attachment conversion, download URL/cookie/thumbnail suffix, Ktor-compatible query component encoding, HTML escaping, all summary/content request mappings, and exact zero-field presence.
+
+Remaining: typed group-album read-only metadata API, RawSsoPacket public observation API, typed Dataline parser/events/download API, optional Milky/JS/Yogurt bridge decisions.
