@@ -15,6 +15,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"time"
 	"unicode/utf16"
 )
@@ -135,6 +136,10 @@ type Client struct {
 	random    func() float64
 	profile   ProtocolProfile
 	trace     RequestTraceHook
+
+	// collectionSeq mirrors Acidify 2.0 WeiyunCollectorTransport's monotonically
+	// increasing request sequence counter (first request uses sequence 1).
+	collectionSeq atomic.Uint32
 }
 
 // New constructs a standalone web API client.
