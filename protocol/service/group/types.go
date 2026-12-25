@@ -145,6 +145,7 @@ type FetchGroupExtraInfoInput struct {
 type FetchGroupExtraInfoResult struct {
 	LatestMessageSeq int64
 	MsgMask          GroupMsgMask
+	IsWholeMuted     bool
 }
 
 type FetchGroupNotificationsInput struct {

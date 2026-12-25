@@ -3,6 +3,7 @@ package group
 import (
 	"fmt"
 	mathrand "math/rand"
+	"time"
 
 	acidifyschemas "github.com/wzaidev/gooq/protocol/schemas/acidify"
 	"github.com/wzaidev/gooq/protocol/service"
@@ -174,8 +175,9 @@ func buildFetchGroupExtraInfo(input FetchGroupExtraInfoInput, random int32) ([]b
 		"config": wire.Message{
 			"groupUin": input.GroupUin,
 			"flags": wire.Message{
-				"latestMessageSeq": true,
-				"msgMask":          true,
+				"latestMessageSeq":   true,
+				"shutUpAllTimestamp": true,
+				"msgMask":            true,
 			},
 		},
 	})
@@ -190,6 +192,7 @@ func parseFetchGroupExtraInfo(payload []byte) (FetchGroupExtraInfoResult, error)
 	return FetchGroupExtraInfoResult{
 		LatestMessageSeq: int64Value(results, "latestMessageSeq"),
 		MsgMask:          GroupMsgMaskFromValue(int32Value(results, "msgMask")),
+		IsWholeMuted:     int64Value(results, "shutUpAllTimestamp") > time.Now().Unix(),
 	}, nil
 }
 

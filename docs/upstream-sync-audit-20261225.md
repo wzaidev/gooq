@@ -82,4 +82,6 @@ Completed and tested in `d594a7c` plus follow-up work:
 - Friend do-not-disturb/special-care/ring-id flags and member special-concern parsing.
 - Correction: custom-face descriptions were already implemented (`FetchCustomFaceDetail`/`ModifyCustomFace`); audit table above should treat them as covered.
 
-Remaining: full Collection CRUD/download API, typed group-album read-only metadata API, RawSsoPacket public observation API, typed Dataline parser/events/download API, fetchWholeMute helper, optional Milky/JS/Yogurt bridge decisions.
+Additional completed: `FetchGroupExtraInfoResult.IsWholeMuted` now requests/decodes `shutUpAllTimestamp` and computes whole-mute state (covers fetchWholeMute).
+
+Remaining: full Collection CRUD/download API, typed group-album read-only metadata API, RawSsoPacket public observation API, typed Dataline parser/events/download API, optional Milky/JS/Yogurt bridge decisions.
