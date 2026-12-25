@@ -674,60 +674,133 @@ func (t *MsgPushTransformer) parseFriendRecall(ctx context.Context, subType int3
 	}}, nil
 }
 
+func decodeSpecialCareRingID(raw []byte) string {
+	if len(raw) == 0 {
+		return ""
+	}
+	if len(raw) < 4 {
+		return "0"
+	}
+	value := uint32(raw[0])<<24 | uint32(raw[1])<<16 | uint32(raw[2])<<8 | uint32(raw[3])
+	return strconv.FormatUint(uint64(value), 10)
+}
+
 func (t *MsgPushTransformer) parseExtSnsFlagChange(ctx context.Context, data []byte) ([]Event, error) {
 	content, err := wire.Unmarshal(schemas.MessageExtraExtSnsFlagChangeSchema, data)
 	if err != nil {
 		return nil, fmt.Errorf("event: decode ExtSnsFlagChange: %w", err)
 	}
-	body := msgPushChild(content, "body")
-	if _, present := body["configuration"]; !present {
-		return nil, nil
+	var events []Event
+	categoryChanged := false
+	for _, body := range msgPushChildren(content, "bodies") {
+		bodyType := msgPushInt32(body, "type")
+		if bodyType >= 0 && bodyType <= 4 && body["configuration"] == nil {
+			categoryChanged = true
+			continue
+		}
+		if bodyType == 5 {
+			seen := map[string]bool{}
+			for _, uid := range msgPushStrings(body, "delFriend", "uids") {
+				if uid == "" || seen[uid] {
+					continue
+				}
+				seen[uid] = true
+				uin, _ := t.uinByUID(ctx, uid)
+				if ctx.Err() != nil {
+					return nil, ctx.Err()
+				}
+				events = append(events, FriendDeletedEvent{UserUIN: uin, UserUID: uid})
+			}
+			continue
+		}
+		configuration := msgPushChild(body, "configuration")
+		if configuration == nil {
+			continue
+		}
+		for _, configBody := range msgPushChildren(configuration, "bodies") {
+			if msgPushInt32(configBody, "result") != 0 {
+				continue
+			}
+			uid := msgPushString(configBody, "uid")
+			resolved := false
+			var friendUIN int64
+			getFriendUIN := func() int64 {
+				if !resolved {
+					resolved = true
+					if uid != "" {
+						friendUIN, _ = t.uinByUID(ctx, uid)
+					}
+				}
+				return friendUIN
+			}
+			var careOpen, careZone *bool
+			var careRing *string
+			for _, info := range msgPushChildren(configBody, "infos") {
+				value := msgPushBytes(info, "value")
+				isTrue := len(value) > 0
+				switch msgPushInt32(info, "extSnsFlagKey") {
+				case 13569:
+					if _, present := configBody["groupUin"]; present {
+						events = append(events, PinChangedEvent{Scene: message.MessageSceneGroup, PeerUIN: msgPushInt64(configBody, "groupUin"), IsPinned: isTrue})
+					}
+				case 13578:
+					if uid == "" {
+						continue
+					}
+					uin := getFriendUIN()
+					if ctx.Err() != nil {
+						return nil, ctx.Err()
+					}
+					if uin != 0 {
+						events = append(events, PinChangedEvent{Scene: message.MessageSceneFriend, PeerUIN: uin, IsPinned: isTrue})
+					}
+				case 13579:
+					if uid == "" {
+						continue
+					}
+					uin := getFriendUIN()
+					if ctx.Err() != nil {
+						return nil, ctx.Err()
+					}
+					if uin == 0 {
+						continue
+					}
+					if t.options.Cache != nil {
+						if err := t.options.Cache.UpdateCachedFriend(ctx, uin, MsgPushFriendPatch{IsDoNotDisturb: &isTrue}); err != nil {
+							return nil, fmt.Errorf("event: update friend %d do-not-disturb state: %w", uin, err)
+						}
+					}
+					events = append(events, FriendDoNotDisturbChangeEvent{UserUIN: uin, UserUID: uid, IsDoNotDisturb: isTrue})
+				case 13572:
+					valueCopy := isTrue
+					careZone = &valueCopy
+				case 13573:
+					valueCopy := isTrue
+					careOpen = &valueCopy
+				case 13580:
+					ring := decodeSpecialCareRingID(value)
+					careRing = &ring
+				}
+			}
+			if uid != "" && (careOpen != nil || careZone != nil || careRing != nil) {
+				if careZone != nil && *careZone {
+					verified := true
+					careOpen = &verified
+				}
+				events = append(events, FriendSpecialCareChangeEvent{
+					UserUIN: getFriendUIN(), UserUID: uid,
+					IsSpecialCare: careOpen, IsSpecialCareZone: careZone, SpecialCareRingID: careRing,
+				})
+			}
+		}
 	}
-	configuration := msgPushChild(body, "configuration")
-	configBody := msgPushChild(configuration, "body")
-	info := msgPushChild(configBody, "info")
-	uid := msgPushString(configBody, "uid")
-	isTrue := len(msgPushBytes(info, "timestamp")) != 0
+	if categoryChanged {
+		events = append(events, FriendCategoriesChangedEvent{})
+	}
+	return events, nil
+}
 
-	switch msgPushInt32(info, "extSnsFlagKey") {
-	case 13569:
-		if _, present := configBody["groupUin"]; !present {
-			return nil, nil
-		}
-		return []Event{PinChangedEvent{
-			Scene: message.MessageSceneGroup, PeerUIN: msgPushInt64(configBody, "groupUin"), IsPinned: isTrue,
-		}}, nil
-	case 13578:
-		if uid == "" {
-			return nil, nil
-		}
-		uin, err := t.uinByUID(ctx, uid)
-		if err != nil {
-			if ctx.Err() != nil {
-				return nil, ctx.Err()
-			}
-			// Acidify deliberately suppresses lookup failures for pin changes.
-			return nil, nil
-		}
-		return []Event{PinChangedEvent{Scene: message.MessageSceneFriend, PeerUIN: uin, IsPinned: isTrue}}, nil
-	case 13579:
-		if uid == "" {
-			return nil, nil
-		}
-		uin, err := t.uinByUID(ctx, uid)
-		if err != nil {
-			if ctx.Err() != nil {
-				return nil, ctx.Err()
-			}
-			return nil, nil
-		}
-		if t.options.Cache != nil {
-			if err := t.options.Cache.UpdateCachedFriend(ctx, uin, MsgPushFriendPatch{IsDoNotDisturb: &isTrue}); err != nil {
-				return nil, fmt.Errorf("event: update friend %d do-not-disturb state: %w", uin, err)
-			}
-		}
-		return []Event{FriendDoNotDisturbChangeEvent{UserUIN: uin, UserUID: uid, IsDoNotDisturb: isTrue}}, nil
-	default:
-		return nil, nil
-	}
+func msgPushStrings(message wire.Message, child, key string) []string {
+	values, _ := msgPushChild(message, child)[key].([]string)
+	return values
 }

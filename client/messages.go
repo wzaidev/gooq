@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"sort"
 	"strconv"
+	"strings"
 
 	"github.com/wzaidev/gooq/message"
 	"github.com/wzaidev/gooq/protocol/service"
@@ -147,6 +148,59 @@ func (c *PCClient) SendGroupMessage(ctx context.Context, groupUin int64, segment
 	return message.BotOutgoingMessageResult{
 		Sequence: response.Sequence, SendTime: response.SendTime, ClientSequence: &sequence, Random: &random,
 	}, nil
+}
+
+func rawPTTFileID(raw wire.Message) uint32 {
+	messageBody, _ := raw["messageBody"].(wire.Message)
+	richText, _ := messageBody["richText"].(wire.Message)
+	elems, _ := richText["elems"].([]wire.Message)
+	for _, elem := range elems {
+		ptt, ok := elem["ptt"].(wire.Message)
+		if !ok {
+			continue
+		}
+		switch value := ptt["fileId"].(type) {
+		case uint32:
+			return value
+		case uint64:
+			return uint32(value)
+		case int32:
+			return uint32(value)
+		}
+	}
+	return 0
+}
+
+// RequestVoiceTranscription transcribes a received voice record to text.
+func (c *PCClient) RequestVoiceTranscription(ctx context.Context, incoming *message.BotIncomingMessage, record *message.IncomingRecord, msgID int64) (string, error) {
+	if incoming == nil || record == nil {
+		return "", errors.New("message: incoming message and voice record are required")
+	}
+	if len(record.FileHash) != 32 {
+		return "", errors.New("message: missing recording metadata")
+	}
+	switch incoming.Scene {
+	case message.MessageSceneGroup:
+		text, _, err := service.CallWithDisposition(ctx, c.Dispatcher, messageservice.TranscribeGroupVoice(messageservice.TranscribeGroupVoiceRequest{
+			MsgID: msgID, SenderUIN: incoming.SenderUIN, GroupUIN: incoming.PeerUIN,
+			FileID: rawPTTFileID(incoming.RawMessage()), MD5: strings.ToLower(record.FileHash),
+			Duration: record.Duration, Size: uint64(record.FileSize), Format: record.VoiceFormat, UUID: record.FileID,
+		}), messageservice.TranscribeGroupVoiceRequest{})
+		return text, err
+	case message.MessageSceneFriend:
+		self := c.Session.Clone().UIN
+		receiver := self
+		if incoming.SenderUIN == self {
+			receiver = incoming.PeerUIN
+		}
+		text, _, err := service.CallWithDisposition(ctx, c.Dispatcher, messageservice.TranscribeFriendVoice(messageservice.TranscribeFriendVoiceRequest{
+			MsgID: msgID, SenderUIN: incoming.SenderUIN, ReceiverUIN: receiver, UUID: record.FileID,
+			Duration: record.Duration, Size: uint64(record.FileSize), Format: record.VoiceFormat, MD5: strings.ToLower(record.FileHash),
+		}), messageservice.TranscribeFriendVoiceRequest{})
+		return text, err
+	default:
+		return "", fmt.Errorf("message: unsupported voice transcription scene %v", incoming.Scene)
+	}
 }
 
 func (c *PCClient) parseOptions() message.ParseOptions {

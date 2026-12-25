@@ -111,6 +111,27 @@ type FriendDoNotDisturbChangeEvent struct {
 
 func (FriendDoNotDisturbChangeEvent) event() {}
 
+type FriendSpecialCareChangeEvent struct {
+	UserUIN           int64
+	UserUID           string
+	IsSpecialCare     *bool
+	IsSpecialCareZone *bool
+	SpecialCareRingID *string
+}
+
+func (FriendSpecialCareChangeEvent) event() {}
+
+type FriendDeletedEvent struct {
+	UserUIN int64
+	UserUID string
+}
+
+func (FriendDeletedEvent) event() {}
+
+type FriendCategoriesChangedEvent struct{}
+
+func (FriendCategoriesChangedEvent) event() {}
+
 type GroupJoinRequestEvent struct {
 	GroupUIN        int64
 	NotificationSeq int64

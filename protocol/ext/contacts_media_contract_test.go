@@ -122,8 +122,8 @@ func TestRecommendArkRealServices(t *testing.T) {
 
 func TestSetFriendCategoryRealServiceRequest(t *testing.T) {
 	sender := successfulSender()
-	invokeContract(t, SetFriendCategory, NewContext(sender), SetFriendCategoryParams{UID: "u_1", CategoryID: 2})
-	checkContractCall(t, sender, proton.OidbActionsBaseOidbSetFriendCategoryRequestSchema, "OidbSvcTrpcTcp.0x1255_0", 0x1255, 0, true, wire.Message{"uid": "u_1", "categoryId": uint32(2)})
+	invokeContract(t, SetFriendCategory, NewContext(sender), SetFriendCategoryParams{TargetUID: "u_1", CategoryID: 2})
+	checkContractCall(t, sender, setFriendCategoryV2ReqSchema, "OidbSvcTrpcTcp.0x10eb_1", 0x10eb, 1, false, wire.Message{"targetUid": "u_1", "categoryId": uint32(2)})
 }
 
 func tuwenRequestBody(params SendTuwenArkParams) wire.Message {
