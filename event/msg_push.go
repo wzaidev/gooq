@@ -10,6 +10,7 @@ import (
 	"github.com/wzaidev/gooq/message"
 	datalinemodel "github.com/wzaidev/gooq/protocol/dataline"
 	schemas "github.com/wzaidev/gooq/protocol/schemas/acidify"
+	protonschemas "github.com/wzaidev/gooq/protocol/schemas/proton"
 	groupservice "github.com/wzaidev/gooq/protocol/service/group"
 	"github.com/wzaidev/gooq/wire"
 )
@@ -107,6 +108,8 @@ func (t *MsgPushTransformer) Parse(ctx context.Context, payload []byte) ([]Event
 		switch msgPushInt32(contentHead, "subType") {
 		case 35:
 			return t.parseFriendRequest(routingHead, msgContent)
+		case 61:
+			return t.parseVoiceTranscribed(msgContent)
 		case 290:
 			return t.parseFriendNudge(ctx, routingHead, msgContent)
 		case 138, 139:
@@ -121,6 +124,21 @@ func (t *MsgPushTransformer) Parse(ctx context.Context, payload []byte) ([]Event
 	default:
 		return nil, nil
 	}
+}
+
+func (t *MsgPushTransformer) parseVoiceTranscribed(data []byte) ([]Event, error) {
+	push, err := wire.Unmarshal(protonschemas.PttTransPttTransPushSchema, data)
+	if err != nil {
+		return nil, fmt.Errorf("event: decode PttTransPush: %w", err)
+	}
+	item, ok := push["item"].(wire.Message)
+	if !ok || item == nil {
+		return nil, nil
+	}
+	return []Event{VoiceTranscribedEvent{
+		RequestID: msgPushInt64(item, "msgId"), SenderUIN: msgPushInt64(item, "senderUin"),
+		FileID: msgPushString(item, "uuid"), Text: msgPushString(item, "text"),
+	}}, nil
 }
 
 func (t *MsgPushTransformer) parseDatalineMessage(common wire.Message) ([]Event, error) {

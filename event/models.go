@@ -59,6 +59,17 @@ type DatalineMessageReceivedEvent struct {
 
 func (DatalineMessageReceivedEvent) event() {}
 
+// VoiceTranscribedEvent is emitted when an asynchronous voice transcription
+// push (0x210 subtype 61) completes.
+type VoiceTranscribedEvent struct {
+	RequestID int64
+	SenderUIN int64
+	FileID    string
+	Text      string
+}
+
+func (VoiceTranscribedEvent) event() {}
+
 type MessageRecallEvent struct {
 	Scene         message.MessageScene
 	PeerUIN       int64

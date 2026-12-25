@@ -73,7 +73,7 @@ Every port requires wire/Schema evidence, unit tests and a clear distinction bet
 
 Completed and tested in `d594a7c` plus follow-up work:
 
-- Voice transcription group/c2c services and PC helper.
+- Voice transcription group/c2c services, PC helper, and asynchronous `VoiceTranscribedEvent` (0x210 subtype 61) decoding.
 - Friend categories fetch/create/delete/update; upstream `0x10eb_1` SetFriendCategory replaces old `0x1255_0` (zero backward-compat requirement).
 - Set friend do-not-disturb `0x5d6_19`.
 - Ptlogin cipher `0x773_0`.
