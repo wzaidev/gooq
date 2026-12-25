@@ -1,7 +1,9 @@
 package client
 
 import (
+	"bytes"
 	"context"
+	"encoding/binary"
 	"errors"
 	"net"
 	"sync"
@@ -9,8 +11,10 @@ import (
 	"testing"
 	"time"
 
+	binaryio "github.com/wzaidev/gooq/binary"
 	"github.com/wzaidev/gooq/common"
 	"github.com/wzaidev/gooq/common/sign"
+	"github.com/wzaidev/gooq/crypto/tea"
 	"github.com/wzaidev/gooq/event"
 	acidifyschemas "github.com/wzaidev/gooq/protocol/schemas/acidify"
 	"github.com/wzaidev/gooq/protocol/service"
@@ -100,12 +104,44 @@ func TestPCKickForcedOfflineIsTerminal(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	// Read the passive UnRegister request and answer it so forced offline does
+	// not wait for the two-second passive timeout.
+	go func() {
+		frame, err := binaryio.ReadFrame(server, system.DefaultMaxFrame)
+		if err != nil {
+			return
+		}
+		raw := binaryio.NewReader(frame)
+		protocol := raw.U32()
+		_ = raw.Byte()
+		var sequence int32
+		plain := []byte(nil)
+		if protocol == 12 {
+			_ = raw.PrefixedBytes(binaryio.U32Include)
+			_ = raw.Byte()
+			_ = raw.PrefixedString(binaryio.U32Include)
+			plain, err = tea.Decrypt(raw.Rest(), make([]byte, 16))
+			if err != nil || len(plain) < 8 {
+				return
+			}
+			sequence = int32(binary.BigEndian.Uint32(plain[4:8]))
+		} else {
+			sequence = int32(raw.U32())
+			_ = raw.Byte()
+			_ = raw.PrefixedString(binaryio.U32Include)
+			plain = raw.Rest()
+		}
+		if !bytes.Contains(plain, []byte(system.CommandBotOffline)) {
+			return
+		}
+		_ = writeClientResponse(server, protocol, sequence, append([]byte{0x12, 0x10}, []byte("register success")...))
+	}()
 	client.loggedIn.Store(true)
 	client.startEvents()
 	select {
 	case value := <-events:
 		offline, ok := value.(event.BotOfflineEvent)
-		if !ok || offline.Reason != "Kicked : reason" || offline.Message != offline.Reason {
+		if !ok || offline.Reason != "Kicked : reason" || offline.Message != offline.Reason || offline.KickInfo == nil {
 			t.Fatalf("offline event = %#v", value)
 		}
 	case <-time.After(time.Second):
@@ -113,6 +149,10 @@ func TestPCKickForcedOfflineIsTerminal(t *testing.T) {
 	}
 	if client.IsLoggedIn() || client.Transport.State() != system.TransportClosed || !errors.Is(client.Transport.Err(), system.ErrForcedOffline) {
 		t.Fatalf("loggedIn=%v state=%v err=%v", client.IsLoggedIn(), client.Transport.State(), client.Transport.Err())
+	}
+	passiveSignerCalls := signer.calls.Load()
+	if passiveSignerCalls != 1 {
+		t.Fatalf("passive UnRegister signer calls = %d", passiveSignerCalls)
 	}
 
 	client.eventMu.Lock()
@@ -135,8 +175,8 @@ func TestPCKickForcedOfflineIsTerminal(t *testing.T) {
 	if err := service.CallNoOutput(context.Background(), client.Dispatcher, systemservice.Alive, service.NoInput{}); !errors.Is(err, system.ErrForcedOffline) {
 		t.Fatalf("service post-offline error = %v", err)
 	}
-	if got := signer.calls.Load(); got != 0 {
-		t.Fatalf("post-offline operations reached signing %d times", got)
+	if got := signer.calls.Load(); got != passiveSignerCalls {
+		t.Fatalf("post-offline operations reached signing %d times, want %d", got, passiveSignerCalls)
 	}
 	if err := client.completeOnline(context.Background(), false); !errors.Is(err, system.ErrForcedOffline) {
 		t.Fatalf("late online completion error = %v", err)

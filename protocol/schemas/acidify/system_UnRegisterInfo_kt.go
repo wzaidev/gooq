@@ -10,8 +10,13 @@ var (
 
 func init() {
 	// SystemUnRegisterInfoSchema is ported from kt:system/UnRegisterInfo.kt.
+	// Acidify 2.0 declares regType/triggerType without defaults, so zero values
+	// (including manual offline triggerType=0 and passive triggerType=1) are
+	// always present on the wire.
 	SystemUnRegisterInfoSchema = wire.NewSchema("UnRegisterInfo",
+		wire.O("regType", 1, wire.Int32),
 		wire.ML("device", 2, func() *wire.Schema { return SystemDeviceInfoSchema }),
+		wire.O("triggerType", 3, wire.Int32),
 	)
 
 }
