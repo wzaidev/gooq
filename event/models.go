@@ -6,6 +6,7 @@ import (
 	"github.com/wzaidev/gooq/common"
 	"github.com/wzaidev/gooq/common/android"
 	"github.com/wzaidev/gooq/message"
+	datalinemodel "github.com/wzaidev/gooq/protocol/dataline"
 	groupservice "github.com/wzaidev/gooq/protocol/service/group"
 	"github.com/wzaidev/gooq/protocol/tlv"
 )
@@ -48,6 +49,15 @@ type MessageReceiveEvent struct {
 }
 
 func (MessageReceiveEvent) event() {}
+
+// DatalineMessageReceivedEvent is a cross-device Dataline (0x211_0x7,
+// chat_type = 8) message received from or echoed to another logged-in device
+// of the current account.
+type DatalineMessageReceivedEvent struct {
+	Message *datalinemodel.DatalineMessage
+}
+
+func (DatalineMessageReceivedEvent) event() {}
 
 type MessageRecallEvent struct {
 	Scene         message.MessageScene

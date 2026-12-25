@@ -5,6 +5,7 @@ import (
 	"errors"
 
 	"github.com/wzaidev/gooq/event"
+	datalinemodel "github.com/wzaidev/gooq/protocol/dataline"
 	friendservice "github.com/wzaidev/gooq/protocol/service/friend"
 	groupservice "github.com/wzaidev/gooq/protocol/service/group"
 )
@@ -107,6 +108,7 @@ func (c *PCClient) initializeEvents(options PCOptions) {
 	c.eventErrorHandler = options.OnEventError
 	registry := event.NewRegistry(event.KickTransformer(), event.NewMsgPushTransformer(event.MsgPushOptions{
 		IdentityResolver: c, Notifications: c, GroupExtraInfo: c, Cache: pcEventCache{client: c},
+		DatalineContext: c.datalineContext, DatalineSelfDevice: datalinemodel.DatalineDeviceTypePC,
 	}))
 	c.events = registry
 	if options.OnEvent != nil {

@@ -7,6 +7,7 @@ import (
 
 	"github.com/wzaidev/gooq/event"
 	"github.com/wzaidev/gooq/message"
+	datalinemodel "github.com/wzaidev/gooq/protocol/dataline"
 	"github.com/wzaidev/gooq/protocol/service"
 	friendservice "github.com/wzaidev/gooq/protocol/service/friend"
 	groupservice "github.com/wzaidev/gooq/protocol/service/group"
@@ -23,6 +24,7 @@ func (c *Client) initializeEvents(options Options) {
 			SelfUIN: c.Session.UIN, FaceDetails: map[string]systemservice.BotFaceDetail{},
 		},
 		IdentityResolver: c, Notifications: c, GroupExtraInfo: c,
+		DatalineContext: c.datalineContext, DatalineSelfDevice: datalinemodel.DatalineDeviceTypePhone,
 	}))
 	if options.OnEvent != nil {
 		subscription := c.eventFlow.Subscribe()

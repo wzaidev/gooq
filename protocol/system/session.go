@@ -31,23 +31,24 @@ type SessionConfig struct {
 // Session owns one connection. It is not reused after Close; reauthentication
 // and reconnection create a new Session with fresh credentials.
 type Session struct {
-	conn         net.Conn
-	parameters   PacketParameters
-	provider     ParameterProvider
-	maxFrame     uint32
-	generation   uint64
-	dispositions *requestDispositionJournal
-	pending      *pendingRequests
-	recent       *recentPushSequences
-	writeGate    chan struct{}
-	done         chan struct{}
-	readDone     chan struct{}
-	pushes       chan SsoResponse
-	pushSink     func(SsoResponse)
-	closeOnce    sync.Once
-	errMu        sync.RWMutex
-	err          error
-	closeCause   RequestDispositionReason
+	conn          net.Conn
+	parameters    PacketParameters
+	provider      ParameterProvider
+	maxFrame      uint32
+	generation    uint64
+	dispositions  *requestDispositionJournal
+	pending       *pendingRequests
+	recent        *recentPushSequences
+	writeGate     chan struct{}
+	done          chan struct{}
+	readDone      chan struct{}
+	pushes        chan SsoResponse
+	pushSink      func(SsoResponse)
+	rawPacketSink func(RawSsoPacket)
+	closeOnce     sync.Once
+	errMu         sync.RWMutex
+	err           error
+	closeCause    RequestDispositionReason
 }
 
 func NewSession(conn net.Conn, config SessionConfig) (*Session, error) {
@@ -218,6 +219,9 @@ func (s *Session) request(ctx context.Context, request PacketRequest, auditID ui
 	writeErr := s.writePacket(ctx, packet, call)
 	// The write lock covers only stream bytes, never the response wait.
 	s.writeGate <- struct{}{}
+	if writeErr == nil {
+		s.emitRawOutgoing(request)
+	}
 	if writeErr != nil {
 		reason := RequestReasonWrite
 		if ctx.Err() != nil {
@@ -342,7 +346,7 @@ func (s *Session) readLoop() {
 			s.closeWithReason(err, RequestReasonResponseLoss)
 			return
 		}
-		if s.pending.complete(response) {
+		if s.pending.complete(response, func() { s.emitRawResponse(response) }) {
 			continue
 		}
 		if s.recent.isDuplicate(response.Sequence) {
@@ -350,6 +354,32 @@ func (s *Session) readLoop() {
 		}
 		s.emitPush(response)
 	}
+}
+
+func (s *Session) emitRawOutgoing(request PacketRequest) {
+	if s.rawPacketSink == nil {
+		return
+	}
+	s.rawPacketSink(RawSsoOutgoing{
+		Command: request.Command, Sequence: request.Sequence,
+		Payload: append([]byte(nil), request.Payload...),
+	})
+}
+
+func (s *Session) emitRawResponse(response SsoResponse) {
+	if s.rawPacketSink == nil {
+		return
+	}
+	var extra *string
+	if response.Extra != nil {
+		value := *response.Extra
+		extra = &value
+	}
+	s.rawPacketSink(RawSsoResponse{
+		Command: response.Command, Sequence: response.Sequence,
+		Payload: append([]byte(nil), response.Response...),
+		RetCode: response.RetCode, Extra: extra,
+	})
 }
 
 func (s *Session) emitPush(response SsoResponse) {

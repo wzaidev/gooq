@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/wzaidev/gooq/message"
+	datalinemodel "github.com/wzaidev/gooq/protocol/dataline"
 	groupservice "github.com/wzaidev/gooq/protocol/service/group"
 )
 
@@ -153,6 +154,12 @@ type MsgPushOptions struct {
 	Notifications    MsgPushNotificationService
 	GroupExtraInfo   MsgPushGroupExtraInfoService
 	Cache            MsgPushCache
+
+	// DatalineContext caches Dataline device instance mappings and reassembles
+	// multi-packet text fragments. DatalineSelfDevice selects whether this
+	// client is treated as a PC or phone for isSelfSend/peer resolution.
+	DatalineContext    *datalinemodel.DatalineContext
+	DatalineSelfDevice datalinemodel.DatalineDeviceType
 
 	// Now controls member muted-until timestamps. Nil uses time.Now.
 	Now func() time.Time

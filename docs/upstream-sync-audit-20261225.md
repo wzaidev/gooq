@@ -91,4 +91,25 @@ Collection API completed against Acidify 2.0's Weiyun Collector protocol (`inter
 - Implemented `FetchCollectionItems`, `FetchCollectionContents`, `FetchCollectionFullItems`, `FetchCollectionCustomGroups`, `FetchCollectionGroupMappings`, `FetchCollectionUserInfo`, `ApplyCollectionFileDownload`, `CreateCollectionTextItem`, `CreateCollectionMediaItem` (reserved unsupported error matching Acidify), `EditCollectionItem`, and `DeleteCollectionItems` in `web/collection.go`, plus `PCClient` wrappers in `client/collection.go`.
 - Added wire/mapping/error tests for every command, including unsigned custom-group timestamp conversion, rich-media parsing, hex attachment conversion, download URL/cookie/thumbnail suffix, Ktor-compatible query component encoding, HTML escaping, all summary/content request mappings, and exact zero-field presence.
 
-Remaining: typed group-album read-only metadata API, RawSsoPacket public observation API, typed Dataline parser/events/download API, optional Milky/JS/Yogurt bridge decisions.
+Group album read-only API completed against Acidify 2.0's `QunAlbum.trpc.qzone.*` QWeb services:
+
+- Added `protocol/service/qzone` models, mappers, and typed services for `FetchGroupAlbumMainPage`, `FetchGroupAlbumList`, `FetchGroupAlbumInfo`, `FetchGroupAlbumMediaList`, `FetchAllGroupAlbumList`, and `FetchGroupAlbumRights`, using `fc-appid=100`, Qzone QWeb protobuf framing, reserved message type 0, and the upstream `FIXED` NFC/IP and album schemas.
+- Added PCClient wrappers (`FetchGroupAlbumMainPage`, `FetchGroupAlbums`, `FetchGroupAlbumInfo`, `FetchGroupAlbumMediaList`, `FetchAllGroupAlbums`, `FetchGroupAlbumRights`) including upstream attachInfo trimming when the next cursor equals the requested cursor. Existing older HTTP album list/upload APIs remain separate and unchanged.
+
+RawSsoPacket observation completed:
+
+- Added `system.RawSsoPacket` variants (`RawSsoOutgoing`, `RawSsoResponse`, `RawSsoPush`), `RawPacketFlow` (no replay, independent 100-packet DROP_OLDEST queues, command/type filtering), and transport/outgoing/response/push hooks with payload cloning and `HandledInternally=true` for KickNT.
+- Wired `PCClient` and Android `Client` with `RawPackets()`, `SubscribePackets(...)`, and `SubscribePushes(...)`; both preserve transport-provided `OnRawPacket` hooks and close their raw flow on `Close`.
+
+Dataline typed API completed:
+
+- Added Acidify 2.0 `DatalineMsgBody` and `Cmd0x346` schemas, typed models (`DatalineMessage`, `DatalineHeader`, `DatalineDeviceType`, FTN/NFC files, action info, download info), `DatalineContext` (online-device fallback cache and 128-session multi-packet text reassembly), and `ParseDatalineMessage`/`DecodeTextAndFaces` with face-escape decoding.
+- Added `DatalineMessageReceivedEvent` and intercept 529/7 pushes before private-file parsing in PC and Android MsgPush event pipelines. Added `GetDatalineFileDownloadInfo`/`GetDatalineFileDownloadURL` cmd `0x346` service (`businessId=38`, `clientType=104`, ownerType default 2) and PC/Android client wrappers. Added exhaustive parser, context, event, request/response, URL fallback, and error tests.
+
+Bridge scope decision:
+
+- Kotlin/JS PlainObject/KSP runtime artifacts and Yogurt HTTP/WebSocket runtime are not Go protocol capabilities and remain out of the Go module; this is an explicit platform scope boundary, not an unfinished protocol port.
+- Milky compatibility stays a separate optional Go adapter package above the public gooq client API; it is not mixed into protocol/service packages unless a concrete consumer requires it.
+- Highway/slice upload: existing gooq `highway.Uploader.UploadParallel` and `flash` slice/media upload implementations already cover the audit baseline; upstream commit-level behavior diff and real QQ upload validation remain external acceptance work, not a new missing API.
+
+Remaining external-only: real QQ L4 account acceptance, receiver-side verification, and administrator-isolated host validation. All locally verifiable upstream protocol features listed in this audit are implemented and gofmt/vet/test verified.

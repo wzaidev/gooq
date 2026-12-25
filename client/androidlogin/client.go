@@ -21,6 +21,7 @@ import (
 	"github.com/wzaidev/gooq/crypto/pow"
 	"github.com/wzaidev/gooq/event"
 	"github.com/wzaidev/gooq/highway"
+	datalinemodel "github.com/wzaidev/gooq/protocol/dataline"
 	"github.com/wzaidev/gooq/protocol/service"
 	systemservice "github.com/wzaidev/gooq/protocol/service/system"
 	"github.com/wzaidev/gooq/protocol/system"
@@ -104,6 +105,8 @@ type Client struct {
 	postOnlineHook     func(context.Context) error
 	events             *event.Registry
 	eventFlow          *event.Flow
+	rawPacketFlow      *system.RawPacketFlow
+	datalineContext    *datalinemodel.DatalineContext
 	eventEmitter       func(event.Event)
 	eventErrorHandler  func(error)
 	eventMu            sync.Mutex
@@ -139,6 +142,7 @@ func New(parent context.Context, appInfo android.AppInfo, session *android.Sessi
 		operations: make(map[int16]*androidLoginOperation), random: rand.Reader,
 		now: func() int64 { return time.Now().Unix() }, pow548: pow.GenerateTlv548, preload: options.Preload,
 		postOnlineHook: options.PostOnline, eventFlow: event.NewFlow(),
+		rawPacketFlow: system.NewRawPacketFlow(), datalineContext: datalinemodel.NewDatalineContext(),
 	}
 	provider := system.ParameterFunc(client.parameters)
 	hooks := system.LifecycleHooks{
@@ -149,6 +153,13 @@ func New(parent context.Context, appInfo android.AppInfo, session *android.Sessi
 		PreOffline: options.PreOffline,
 	}
 	config := options.Transport
+	previousRawPacketHook := config.OnRawPacket
+	config.OnRawPacket = func(packet system.RawSsoPacket) {
+		if previousRawPacketHook != nil {
+			previousRawPacketHook(packet)
+		}
+		client.publishRawPacket(packet)
+	}
 	// Resolve the dispatcher when a heartbeat fires, after construction below.
 	config.Heartbeat.Alive = func(ctx context.Context) error {
 		return service.CallNoOutput(ctx, client.Dispatcher, systemservice.Alive, service.NoInput{})
@@ -242,6 +253,12 @@ func (c *Client) Close(ctx context.Context) error {
 	c.publishClosed()
 	c.stopEvents()
 	c.eventFlow.Close()
+	if c.rawPacketFlow != nil {
+		c.rawPacketFlow.Close()
+	}
+	if c.datalineContext != nil {
+		c.datalineContext.Clear()
+	}
 	err := c.Transport.Close(ctx)
 	// Do not cache the first caller's context error in closeOnce: Transport.Close
 	// retains its own per-call context semantics. Only secret cleanup is once-only.
