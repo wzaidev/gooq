@@ -29,6 +29,7 @@ func init() {
 	// OidbFetchGroupExtraInfoReqConfigFlagsSchema is ported from kt:oidb/Oidb.0x88d_0.kt.
 	OidbFetchGroupExtraInfoReqConfigFlagsSchema = wire.NewSchema("FetchGroupExtraInfoReq_Config_Flags",
 		wire.F("latestMessageSeq", 22, wire.Bool),
+		wire.F("shutUpAllTimestamp", 45, wire.Bool),
 		wire.F("msgMask", 52, wire.Bool),
 	)
 
@@ -46,6 +47,7 @@ func init() {
 	// OidbFetchGroupExtraInfoRespInfoResultsSchema is ported from kt:oidb/Oidb.0x88d_0.kt.
 	OidbFetchGroupExtraInfoRespInfoResultsSchema = wire.NewSchema("FetchGroupExtraInfoResp_Info_Results",
 		wire.F("latestMessageSeq", 22, wire.Int64),
+		wire.F("shutUpAllTimestamp", 45, wire.Int64),
 		wire.F("msgMask", 52, wire.Int32),
 	)
 

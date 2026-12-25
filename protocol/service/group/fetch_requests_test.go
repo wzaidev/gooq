@@ -76,11 +76,26 @@ func TestFetchGroupExtraInfoRequestRandomAndFlags(t *testing.T) {
 		"random": int32(-1234567),
 		"config": wire.Message{
 			"groupUin": int64(98765),
-			"flags":    wire.Message{"latestMessageSeq": true, "msgMask": true},
+			"flags":    wire.Message{"latestMessageSeq": true, "shutUpAllTimestamp": true, "msgMask": true},
 		},
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("FetchGroupExtraInfo body = %#v, want %#v", got, want)
+	}
+	for _, test := range []struct {
+		timestamp int64
+		want      bool
+	}{{0, false}, {1, false}, {4102444800, true}} {
+		payload, err := wire.Marshal(acidifyschemas.OidbFetchGroupExtraInfoRespSchema, wire.Message{
+			"info": wire.Message{"results": wire.Message{"latestMessageSeq": int64(22), "msgMask": int32(2), "shutUpAllTimestamp": test.timestamp}},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		result, err := parseFetchGroupExtraInfo(payload)
+		if err != nil || result.IsWholeMuted != test.want || result.LatestMessageSeq != 22 || result.MsgMask != GroupMsgMaskAssistant {
+			t.Fatalf("timestamp=%d result=%+v err=%v", test.timestamp, result, err)
+		}
 	}
 }
 
