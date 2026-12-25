@@ -314,7 +314,11 @@ func parseRecordSegment(ctx *messageParsingContext) (IncomingSegment, bool, erro
 	}
 	index := childMessage(bodies[0], "index")
 	info := childMessage(index, "info")
-	return &IncomingRecord{FileID: stringField(index, "fileUuid"), Duration: int32Field(info, "time")}, true, nil
+	return &IncomingRecord{
+		FileID: stringField(index, "fileUuid"), Duration: int32Field(info, "time"),
+		FileHash: stringField(info, "md5"), FileSize: int64Field(info, "fileSize"),
+		VoiceFormat: int32Field(info, "format"),
+	}, true, nil
 }
 
 func parseVideoSegment(ctx *messageParsingContext) (IncomingSegment, bool, error) {

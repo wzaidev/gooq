@@ -211,14 +211,6 @@ func TestDoubtBuddyNumericAccountDecode(t *testing.T) {
 	}
 }
 
-func TestSetFriendCategoryAcceptedPacketCode(t *testing.T) {
-	sender := &fakeSender{result: SendPacketResult{GotResponse: true, ErrorCode: 2001002, ErrorMessage: "already applied"}}
-	_, err := SetFriendCategory.Invoke(context.Background(), NewContext(sender), SetFriendCategoryParams{UID: "u_1", CategoryID: 2})
-	if err != nil {
-		t.Fatal(err)
-	}
-}
-
 func TestNtv2DynamicCommandAndResponseValidation(t *testing.T) {
 	responseBody := wire.Message{"upload": wire.Message{"msgInfo": wire.Message{}}}
 	response, err := EncodeOidbEnvelope(proton.HighwayNTV2UploadRichMediaRespSchema, OidbEnvelope{Command: 0x11c5, SubCommand: 100, Body: responseBody})
@@ -339,10 +331,11 @@ func TestFetchUserProfileRejectsMismatchedAccount(t *testing.T) {
 
 func TestRegistryContainsBaseFamiliesAndCanExtend(t *testing.T) {
 	entries := DefaultRegistry.Entries()
-	// 79 base + 20 callable group-file + 13 flash-transfer + 2 web services.
+	// 79 base + 20 callable group-file + 13 flash-transfer + 2 web services
+	// + 6 Acidify 2.0 friend-category/do-not-disturb/ptlogin services.
 	// group-file/ntv2-download.ts is a shared helper, not a callable service.
-	if len(entries) != 114 {
-		t.Fatalf("registered services = %d, want 114", len(entries))
+	if len(entries) != 120 {
+		t.Fatalf("registered services = %d, want 120", len(entries))
 	}
 	for _, id := range []string{"group-admin/mute-all", "contacts/fetch-group-requests", "custom-face/add-custom-face", "highway/ntv2-upload-request"} {
 		found := false

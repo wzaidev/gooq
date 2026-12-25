@@ -92,26 +92,31 @@ type UserProfileInfo struct {
 }
 
 type FriendInfo struct {
-	UIN        uint32
-	UID        string
-	Nickname   string
-	Remark     string
-	CategoryID uint32
-	Profile    *PublicProfileFields
+	UIN               uint32
+	UID               string
+	Nickname          string
+	Remark            string
+	CategoryID        uint32
+	IsDoNotDisturb    bool
+	IsSpecialCare     bool
+	IsSpecialCareZone bool
+	SpecialCareRingID string
+	Profile           *PublicProfileFields
 }
 
 type GroupMemberInfo struct {
-	UIN          uint32
-	UID          string
-	Nickname     string
-	Card         string
-	IsRobot      bool
-	Role         string
-	Level        uint32
-	Title        string
-	JoinTime     uint32
-	LastSentTime uint32
-	ShutUpTime   uint32
+	UIN                uint32
+	UID                string
+	Nickname           string
+	Card               string
+	IsRobot            bool
+	Role               string
+	Level              uint32
+	Title              string
+	JoinTime           uint32
+	LastSentTime       uint32
+	ShutUpTime         uint32
+	IsSpecialConcerned bool
 }
 
 func profileText(raw []byte, code uint32) (string, error) {

@@ -13,6 +13,7 @@ var (
 	OidbOidbFriendLayer1Schema                         *wire.Schema
 	OidbOidbFriendAdditionalSchema                     *wire.Schema
 	OidbOidbFriendSchema                               *wire.Schema
+	OidbOidbFriendExtSnsFlagSchema                     *wire.Schema
 	OidbOidbFriendCategorySchema                       *wire.Schema
 	OidbOidbSvcTrpcTcp0xFD41ResponseSchema             *wire.Schema
 	OidbOidbSvcTrpcTcp0xFE52MemberSchema               *wire.Schema
@@ -96,12 +97,19 @@ func init() {
 		wire.ML("layer1", 2, func() *wire.Schema { return OidbOidbFriendLayer1Schema }),
 	)
 
-	// OidbOidbFriendSchema is ported from ts:oidb.ts.
+	// OidbOidbFriendExtSnsFlagSchema was added from Acidify 2.0 Oidb.0xfd4_1.kt.
+	OidbOidbFriendExtSnsFlagSchema = wire.NewSchema("OidbFriendExtSnsFlag",
+		wire.F("key", 1, wire.Int32),
+		wire.F("value", 2, wire.Bytes),
+	)
+
+	// OidbOidbFriendSchema is ported from ts:oidb.ts and extended with Acidify 2.0 extSnsFlagMap.
 	OidbOidbFriendSchema = wire.NewSchema("OidbFriend",
 		wire.F("uid", 1, wire.String),
 		wire.F("customGroup", 2, wire.Uint32),
 		wire.F("uin", 3, wire.Uint32),
 		wire.MRL("additional", 10001, func() *wire.Schema { return OidbOidbFriendAdditionalSchema }),
+		wire.MRL("extSnsFlagMap", 10002, func() *wire.Schema { return OidbOidbFriendExtSnsFlagSchema }),
 	)
 
 	// OidbOidbFriendCategorySchema is ported from ts:oidb.ts.
@@ -220,6 +228,7 @@ func init() {
 		wire.F("lastMsgTimestamp", 101, wire.Uint32),
 		wire.F("shutUpTimestamp", 102, wire.Uint32),
 		wire.F("permission", 107, wire.Uint32),
+		wire.F("specialConcerned", 200, wire.Uint32),
 	)
 
 	// OidbOidbSvcTrpcTcp0xFE73ResponseSchema is ported from ts:oidb.ts.

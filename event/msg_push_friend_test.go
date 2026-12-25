@@ -87,14 +87,14 @@ func TestMsgPushFriendRecallSubtypes(t *testing.T) {
 func testExtSnsFlag(t *testing.T, key int32, uid string, groupUIN *int64, timestamp []byte) []byte {
 	t.Helper()
 	configBody := wire.Message{
-		"uid":  uid,
-		"info": wire.Message{"extSnsFlagKey": key, "timestamp": timestamp},
+		"uid": uid, "result": int32(0),
+		"infos": []wire.Message{{"extSnsFlagKey": key, "value": timestamp}},
 	}
 	if groupUIN != nil {
 		configBody["groupUin"] = *groupUIN
 	}
 	return mustEventWire(t, schemas.MessageExtraExtSnsFlagChangeSchema, wire.Message{
-		"body": wire.Message{"configuration": wire.Message{"body": configBody}},
+		"bodies": []wire.Message{{"type": int32(1), "configuration": wire.Message{"bodies": []wire.Message{configBody}}}},
 	})
 }
 

@@ -3,6 +3,7 @@ package ext
 import (
 	"bytes"
 	"context"
+	"encoding/binary"
 	"fmt"
 	"strconv"
 	"strings"
@@ -78,6 +79,34 @@ func mapFriend(raw wire.Message) (FriendListPageEntry, error) {
 	friend := FriendInfo{
 		UIN: uin, UID: String(raw, "uid"), Nickname: nickname,
 		Remark: string(bytesMap[103]), CategoryID: Uint32(raw, "customGroup"),
+	}
+	for _, flag := range Messages(raw, "extSnsFlagMap") {
+		key := int32Value(flag, "key")
+		value := Bytes(flag, "value")
+		switch key {
+		case 13572:
+			friend.IsSpecialCareZone = len(value) > 0
+		case 13573:
+			friend.IsSpecialCare = len(value) > 0
+		case 13579:
+			for _, b := range value[min(4, len(value)):] {
+				if b == 0xff {
+					friend.IsDoNotDisturb = true
+					break
+				}
+			}
+		case 13580:
+			if len(value) == 0 {
+				friend.SpecialCareRingID = ""
+			} else if len(value) < 4 {
+				friend.SpecialCareRingID = "0"
+			} else {
+				friend.SpecialCareRingID = strconv.FormatUint(uint64(binary.BigEndian.Uint32(value[:4])), 10)
+			}
+		}
+	}
+	if friend.IsSpecialCareZone {
+		friend.IsSpecialCare = true
 	}
 	if !profile.Empty() {
 		friend.Profile = &profile
@@ -265,6 +294,7 @@ var FetchGroupMemberListPage = NewExtensionService(NewOidbCallSpec(0xfe7, 3,
 				Role: permissionToRole(Uint32(raw, "permission")), Level: Uint32(Message(raw, "level"), "level"),
 				Title: String(raw, "specialTitle"), JoinTime: Uint32(raw, "joinTimestamp"),
 				LastSentTime: Uint32(raw, "lastMsgTimestamp"), ShutUpTime: Uint32(raw, "shutUpTimestamp"),
+				IsSpecialConcerned: Uint32(raw, "specialConcerned") == 2,
 			})
 		}
 		return page, nil
@@ -402,22 +432,6 @@ var GetBuddyRecommendArk = NewExtensionService(NewOidbCallSpec(0x12b6, 0,
 	func(_ context.Context, _ *Context, body wire.Message) (string, error) {
 		return String(body, "ark"), nil
 	}))
-
-type SetFriendCategoryParams struct {
-	UID        string
-	CategoryID uint32
-}
-
-var SetFriendCategory = func() *ExtensionService[*Context, SetFriendCategoryParams, NoOutput] {
-	service := NewExtensionService(NewOidbCallSpec(0x1255, 0,
-		proton.OidbActionsBaseOidbSetFriendCategoryRequestSchema, proton.OidbActionsBaseOidbSetFriendCategoryRequestSchema,
-		func(_ context.Context, _ *Context, p SetFriendCategoryParams) (wire.Message, error) {
-			return wire.Message{"uid": p.UID, "categoryId": p.CategoryID}, nil
-		}, IgnoreBody[*Context]))
-	service.Spec.UINForm = true
-	service.Spec.AcceptedEnvelopeCodes = []int64{2001002}
-	return service
-}()
 
 type SendTuwenArkParams struct {
 	TargetID   uint32

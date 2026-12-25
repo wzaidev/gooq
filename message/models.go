@@ -210,8 +210,11 @@ func (IncomingImage) incomingSegment() {}
 func (s IncomingImage) String() string { return s.Summary }
 
 type IncomingRecord struct {
-	FileID   string
-	Duration int32
+	FileID      string
+	Duration    int32
+	FileHash    string
+	FileSize    int64
+	VoiceFormat int32
 }
 
 func (IncomingRecord) incomingSegment() {}
