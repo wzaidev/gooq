@@ -1,0 +1,31 @@
+# build output
+/gooq
+/gooq.exe
+/gooq-android
+/gooq-android.exe
+/gooq-signer
+/gooq-signer.exe
+/gooq-acceptance
+/gooq-acceptance.exe
+*.exe
+*.test
+*.out
+
+# local secrets, sessions and evidence
+*.session.json
+*.token
+*.appinfo.json
+.env
+oracle_cache.json
+coverage.out
+
+# docs site
+website/node_modules/
+website/.vitepress/cache/
+website/.vitepress/dist/
+
+# editors / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

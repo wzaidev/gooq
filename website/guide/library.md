@@ -1,0 +1,23 @@
+# Go 库装配
+
+## 顶层 facade
+
+```go
+import "github.com/wzaidev/gooq"
+
+pc, err := gooq.NewPC(ctx, common.AppInfoLinux54395, session, pcSigner, gooq.PCOptions{})
+androidBot, err := gooq.NewAndroidBot(ctx, android.AppInfoAndroidPhone, androidSession, androidSigner, gooq.AndroidOptions{})
+```
+
+顶层包重导出 `PCClient`、`AndroidBot`、选项与常用类型，同时保留子包供高级调用。
+
+## 事件与生命周期
+
+1. 在 `Start`/`Login` 前创建 `SubscribeEvents()`，每个订阅者有独立有界队列。
+2. 按需注册 `OnEvent`；二维码事件包含展示所需的 URL/PNG，不要写入日志。
+3. 退出时调用 `Offline`；强制离线后不得重放待定操作。
+4. 续期默认关闭，显式启用后会 drain 活跃请求、拒绝新请求、失败停止而不自动循环。
+
+## 错误策略
+
+live 默认 `SigningFailClosed`。只有明确审核的离线兼容场景才能显式开启 `AllowUnsignedCompatibility`；它不是签名成功，也不应出现在生产 CLI 默认配置。
