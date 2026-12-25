@@ -8,6 +8,7 @@ import (
 	"strconv"
 
 	"github.com/wzaidev/gooq/message"
+	datalinemodel "github.com/wzaidev/gooq/protocol/dataline"
 	schemas "github.com/wzaidev/gooq/protocol/schemas/acidify"
 	groupservice "github.com/wzaidev/gooq/protocol/service/group"
 	"github.com/wzaidev/gooq/wire"
@@ -79,6 +80,10 @@ func (t *MsgPushTransformer) Parse(ctx context.Context, payload []byte) ([]Event
 	msgContent := msgPushBytes(msgPushChild(common, "messageBody"), "msgContent")
 	pushType := msgPushInt32(contentHead, "type")
 
+	if datalinemodel.IsDatalineMessage(common) {
+		return t.parseDatalineMessage(common)
+	}
+
 	switch pushType {
 	case msgPushFriendMessage, msgPushFriendRecordMessage, msgPushFriendFileMessage, msgPushGroupMessage:
 		return t.parseChatMessage(ctx, common)
@@ -116,6 +121,22 @@ func (t *MsgPushTransformer) Parse(ctx context.Context, payload []byte) ([]Event
 	default:
 		return nil, nil
 	}
+}
+
+func (t *MsgPushTransformer) parseDatalineMessage(common wire.Message) ([]Event, error) {
+	parseOptions := t.messageParseOptions()
+	parsed, err := datalinemodel.ParseDatalineMessage(common, datalinemodel.ParseOptions{
+		SelfDevice:  t.options.DatalineSelfDevice,
+		FaceDetails: parseOptions.FaceDetails,
+		Context:     t.options.DatalineContext,
+	})
+	if err != nil {
+		return nil, fmt.Errorf("event: parse Dataline message: %w", err)
+	}
+	if parsed == nil {
+		return nil, nil
+	}
+	return []Event{DatalineMessageReceivedEvent{Message: parsed}}, nil
 }
 
 func (t *MsgPushTransformer) uinByUID(ctx context.Context, uid string) (int64, error) {

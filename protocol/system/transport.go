@@ -43,6 +43,10 @@ type TransportConfig struct {
 	DialContext       DialContextFunc
 	Heartbeat         HeartbeatConfig
 	OnError           func(error)
+	// OnRawPacket observes outgoing, matched response and unmatched push packets
+	// at the transport boundary. It runs synchronously without blocking session
+	// readers unless the callback itself blocks; payloads are defensive copies.
+	OnRawPacket func(RawSsoPacket)
 }
 
 type LifecycleHooks struct {
@@ -508,6 +512,7 @@ func (t *Transport) runSession(conn net.Conn, restart *restartRequest) (result e
 		}
 		return err
 	}
+	session.rawPacketSink = t.emitRawPacket
 
 	t.mu.Lock()
 	if t.state == TransportClosed || (t.state != TransportConnecting && t.state != TransportRestarting) {
@@ -615,7 +620,18 @@ func (t *Transport) runSession(conn net.Conn, restart *restartRequest) (result e
 	return session.Err()
 }
 
+func (t *Transport) emitRawPacket(packet RawSsoPacket) {
+	if t == nil || packet == nil || t.config.OnRawPacket == nil {
+		return
+	}
+	t.config.OnRawPacket(cloneRawSsoPacket(packet))
+}
+
 func (t *Transport) emitPush(response SsoResponse) {
+	t.emitRawPacket(RawSsoPush{
+		Command: response.Command, Sequence: response.Sequence,
+		Payload: response.Response, HandledInternally: response.Command == CommandKickNT,
+	})
 	select {
 	case t.pushes <- response:
 	default:

@@ -21,6 +21,7 @@ import (
 	"github.com/wzaidev/gooq/highway"
 	"github.com/wzaidev/gooq/logging"
 	"github.com/wzaidev/gooq/message"
+	datalinemodel "github.com/wzaidev/gooq/protocol/dataline"
 	"github.com/wzaidev/gooq/protocol/service"
 	friendservice "github.com/wzaidev/gooq/protocol/service/friend"
 	groupservice "github.com/wzaidev/gooq/protocol/service/group"
@@ -82,6 +83,8 @@ type PCClient struct {
 	media              message.MediaUploader
 	events             *event.Registry
 	eventFlow          *event.Flow
+	rawPacketFlow      *system.RawPacketFlow
+	datalineContext    *datalinemodel.DatalineContext
 	eventEmitter       func(event.Event)
 	eventErrorHandler  func(error)
 	eventMu            sync.Mutex
@@ -131,6 +134,8 @@ func NewPC(parent context.Context, appInfo common.AppInfo, session *common.Sessi
 		uinToUID: map[int64]string{}, uidToUIN: map[string]int64{},
 		faceDetails:       map[string]systemservice.BotFaceDetail{},
 		eventFlow:         event.NewFlow(),
+		rawPacketFlow:     system.NewRawPacketFlow(),
+		datalineContext:   datalinemodel.NewDatalineContext(),
 		cacheErrorHandler: options.OnCacheError,
 		minLogLevel:       minLogLevel, logHandler: options.LogHandler,
 	}
@@ -154,6 +159,13 @@ func NewPC(parent context.Context, appInfo common.AppInfo, session *common.Sessi
 		PreOffline: options.PreOffline,
 	}
 	config := options.Transport
+	previousRawPacketHook := config.OnRawPacket
+	config.OnRawPacket = func(packet system.RawSsoPacket) {
+		if previousRawPacketHook != nil {
+			previousRawPacketHook(packet)
+		}
+		client.publishRawPacket(packet)
+	}
 	config.Heartbeat.Alive = func(ctx context.Context) error {
 		return service.CallNoOutput(client.maintenanceBypass(ctx), dispatcher, systemservice.Alive, service.NoInput{})
 	}
@@ -331,6 +343,12 @@ func (c *PCClient) Close(ctx context.Context) error {
 	c.stopFaceRefresh()
 	c.stopEvents()
 	c.eventFlow.Close()
+	if c.rawPacketFlow != nil {
+		c.rawPacketFlow.Close()
+	}
+	if c.datalineContext != nil {
+		c.datalineContext.Clear()
+	}
 	err := c.Transport.Close(ctx)
 	// Close is terminal: neither the old Web cache nor long-lived ECDH services
 	// should remain usable through a closed client. Persistent SessionStore

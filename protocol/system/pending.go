@@ -93,7 +93,7 @@ func (p *pendingRequests) remove(sequence int32, call *pendingCall) {
 // complete is the decoded-response linearization point. The audit outcome is
 // final before the result is published and before a concurrent Close can fail
 // remaining calls, so a decoded response always wins a later close/cancel.
-func (p *pendingRequests) complete(response SsoResponse) bool {
+func (p *pendingRequests) complete(response SsoResponse, beforePublish ...func()) bool {
 	p.mu.Lock()
 	call := p.calls[response.Sequence]
 	if call != nil {
@@ -106,6 +106,9 @@ func (p *pendingRequests) complete(response SsoResponse) bool {
 	p.mu.Unlock()
 	if call == nil {
 		return false
+	}
+	if len(beforePublish) != 0 && beforePublish[0] != nil {
+		beforePublish[0]()
 	}
 	call.result <- call.outcome
 	return true

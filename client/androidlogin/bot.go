@@ -16,6 +16,7 @@ import (
 	"github.com/wzaidev/gooq/flash"
 	"github.com/wzaidev/gooq/logging"
 	"github.com/wzaidev/gooq/message"
+	datalinemodel "github.com/wzaidev/gooq/protocol/dataline"
 	"github.com/wzaidev/gooq/protocol/service"
 	friendservice "github.com/wzaidev/gooq/protocol/service/friend"
 	groupservice "github.com/wzaidev/gooq/protocol/service/group"
@@ -152,7 +153,8 @@ func newAndroidBot(client *Client, onCacheError func(error), optionSets ...Andro
 	}
 	client.events = event.NewRegistry(event.KickTransformer(), event.NewMsgPushTransformer(event.MsgPushOptions{
 		IdentityResolver: bot, Notifications: client, GroupExtraInfo: client,
-		Cache: androidEventCache{bot: bot},
+		Cache:           androidEventCache{bot: bot},
+		DatalineContext: client.datalineContext, DatalineSelfDevice: datalinemodel.DatalineDeviceTypePhone,
 	}))
 	return bot
 }
