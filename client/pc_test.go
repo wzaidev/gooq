@@ -320,17 +320,17 @@ func TestPCClientOnlineHeartbeatOffline(t *testing.T) {
 	if err := client.Offline(ctx); err != nil {
 		t.Fatal(err)
 	}
-	seen := map[string]bool{}
+	seen := map[string]int{}
 	for len(commands) > 0 {
-		seen[<-commands] = true
+		seen[<-commands]++
 	}
 	for _, command := range []string{"online", "clientKey", "highway", "alive"} {
-		if !seen[command] {
+		if seen[command] == 0 {
 			t.Errorf("missing %s request (seen=%v)", command, seen)
 		}
 	}
-	if seen["offline"] {
-		t.Fatal("forced offline must not send UnRegister")
+	if seen["offline"] != 1 {
+		t.Fatalf("forced offline passive UnRegister count = %d, seen=%v", seen["offline"], seen)
 	}
 	uploader, err := client.HighwayUploader()
 	if err != nil {

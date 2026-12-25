@@ -66,6 +66,21 @@ func TestPCDeviceAndOnlinePackets(t *testing.T) {
 	if offlineMessage["device"].(wire.Message)["devName"] != profile.DeviceName {
 		t.Fatalf("offline = %#v", offlineMessage)
 	}
+	if offlineMessage["regType"] != int32(0) || offlineMessage["triggerType"] != int32(0) {
+		t.Fatalf("user-triggered offline trigger fields = %#v", offlineMessage)
+	}
+	passive, err := BuildBotOfflineWithTrigger(device, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	passiveMessage, err := wire.Unmarshal(acidifyschemas.SystemUnRegisterInfoSchema, passive)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if passiveMessage["regType"] != int32(0) || passiveMessage["triggerType"] != int32(1) ||
+		passiveMessage["device"].(wire.Message)["devName"] != profile.DeviceName {
+		t.Fatalf("passive offline = %#v", passiveMessage)
+	}
 }
 
 func TestRegisterSuccessAndFailure(t *testing.T) {

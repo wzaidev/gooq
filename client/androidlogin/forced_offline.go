@@ -8,9 +8,21 @@ import (
 
 	"github.com/wzaidev/gooq/event"
 	"github.com/wzaidev/gooq/protocol/service"
+	systemservice "github.com/wzaidev/gooq/protocol/service/system"
 	"github.com/wzaidev/gooq/protocol/system"
 	"github.com/wzaidev/gooq/wire"
 )
+
+type passiveUnregisterBypassKey struct{}
+
+func withPassiveUnregisterBypass(ctx context.Context) context.Context {
+	return context.WithValue(ctx, passiveUnregisterBypassKey{}, true)
+}
+
+func passiveUnregisterBypassAllowed(ctx context.Context) bool {
+	allowed, _ := ctx.Value(passiveUnregisterBypassKey{}).(bool)
+	return allowed
+}
 
 type forcedOfflinePacketSender struct {
 	client *Client
@@ -18,7 +30,8 @@ type forcedOfflinePacketSender struct {
 }
 
 func (s forcedOfflinePacketSender) SendPacket(ctx context.Context, request system.PacketRequest, timeout ...time.Duration) (system.SsoResponse, error) {
-	if err := s.client.forcedOfflineError(); err != nil {
+	if err := s.client.forcedOfflineError(); err != nil &&
+		(!passiveUnregisterBypassAllowed(ctx) || errors.Is(err, system.ErrTransportClosed)) {
 		return system.SsoResponse{}, err
 	}
 	return s.next.SendPacket(ctx, request, timeout...)
@@ -26,8 +39,12 @@ func (s forcedOfflinePacketSender) SendPacket(ctx context.Context, request syste
 
 func (c *Client) guardForcedOfflineSigner(next service.SignFunc) service.SignFunc {
 	return func(ctx context.Context, command string, sequence int32, body []byte) (wire.Message, error) {
-		if err := c.forcedOfflineError(); err != nil {
+		if err := c.forcedOfflineError(); err != nil &&
+			(!passiveUnregisterBypassAllowed(ctx) || errors.Is(err, system.ErrTransportClosed)) {
 			return nil, err
+		}
+		if next == nil {
+			return nil, service.ErrSignProviderRequired
 		}
 		return next(ctx, command, sequence, body)
 	}
@@ -86,7 +103,12 @@ func (c *Client) forceOffline(offline event.BotOfflineEvent) {
 	if reason == "" {
 		reason = offline.Message
 	}
-	offline = event.NewBotOfflineEvent(reason)
+	if offline.KickInfo != nil {
+		offline.Reason = event.SanitizeOfflineReason(reason)
+		offline.Message = offline.Reason
+	} else {
+		offline = event.NewBotOfflineEvent(reason)
+	}
 	cause := &system.ForcedOfflineError{Reason: offline.Reason}
 
 	c.lifecycleMu.Lock()
@@ -99,6 +121,9 @@ func (c *Client) forceOffline(offline event.BotOfflineEvent) {
 	botCleanup := c.forcedOfflineHook
 	c.lifecycleMu.Unlock()
 
+	if offline.KickInfo != nil {
+		c.sendPassiveUnregister()
+	}
 	if c.Transport != nil {
 		c.Transport.ForceOffline(cause)
 	}
@@ -107,4 +132,22 @@ func (c *Client) forceOffline(offline event.BotOfflineEvent) {
 	if botCleanup != nil {
 		botCleanup()
 	}
+}
+
+func (c *Client) sendPassiveUnregister() {
+	if c == nil || c.Transport == nil || c.Dispatcher == nil {
+		return
+	}
+	state := c.Transport.State()
+	if state != system.TransportConnected && state != system.TransportRestoring {
+		return
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	ctx = withPassiveUnregisterBypass(ctx)
+	c.sessionMu.RLock()
+	device := system.GenerateKuromeDeviceInfo(c.Session.DeviceName, c.AppInfo.Kernel, c.AppInfo.VendorOS)
+	c.sessionMu.RUnlock()
+	_, _ = service.Call(ctx, c.Dispatcher,
+		systemservice.BotOfflineWithTrigger(device, false), service.NoInput{})
 }

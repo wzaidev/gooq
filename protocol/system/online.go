@@ -59,7 +59,20 @@ func BuildBotOnline(profile PCProfile) ([]byte, error) {
 }
 
 func BuildBotOffline(device wire.Message) ([]byte, error) {
-	return wire.Marshal(acidifyschemas.SystemUnRegisterInfoSchema, wire.Message{"device": device})
+	return BuildBotOfflineWithTrigger(device, true)
+}
+
+// BuildBotOfflineWithTrigger encodes UnRegisterInfo. Acidify 2.0 uses
+// triggerType=0 for a user-triggered offline and triggerType=1 for the passive
+// UnRegister sent after KickNT; regType is always explicit zero.
+func BuildBotOfflineWithTrigger(device wire.Message, userTrigger bool) ([]byte, error) {
+	triggerType := int32(0)
+	if !userTrigger {
+		triggerType = 1
+	}
+	return wire.Marshal(acidifyschemas.SystemUnRegisterInfoSchema, wire.Message{
+		"regType": int32(0), "device": device, "triggerType": triggerType,
+	})
 }
 
 func ParseRegisterInfoResponse(payload []byte) (string, error) {

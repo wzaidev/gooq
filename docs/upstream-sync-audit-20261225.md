@@ -79,6 +79,7 @@ Completed and tested in `d594a7c` plus follow-up work:
 - Ptlogin cipher `0x773_0`.
 - Market face packages/keys APIs and tab types.
 - Friend delete/category/special-care events and structured `KickInfo`/`KickedType`.
+- Passive UnRegister after KickNT: `UnRegisterInfo` now encodes explicit `regType=0` and `triggerType` (`0` user-triggered, `1` passive), and PC/Android forced-offline cleanup sends a best-effort 2-second passive UnRegister through the live transport before terminal close while all user operations remain rejected.
 - Friend do-not-disturb/special-care/ring-id flags and member special-concern parsing.
 - Correction: custom-face descriptions were already implemented (`FetchCustomFaceDetail`/`ModifyCustomFace`); audit table above should treat them as covered.
 

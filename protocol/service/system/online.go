@@ -41,8 +41,15 @@ func CallBotOnline(ctx context.Context, dispatcher *service.Dispatcher, profile 
 }
 
 func BotOffline(device wire.Message) *service.FuncService[service.NoInput, string] {
+	return BotOfflineWithTrigger(device, true)
+}
+
+// BotOfflineWithTrigger builds UnRegister with Acidify 2.0's user/manual
+// trigger semantics. Passive KickNT cleanup passes userTrigger=false
+// (triggerType=1).
+func BotOfflineWithTrigger(device wire.Message, userTrigger bool) *service.FuncService[service.NoInput, string] {
 	return service.NewNoInputService(system.CommandBotOffline, func() ([]byte, error) {
-		return system.BuildBotOffline(device)
+		return system.BuildBotOfflineWithTrigger(device, userTrigger)
 	}, func(body []byte) (string, error) {
 		return system.ParseRegisterInfoResponse(body)
 	})
