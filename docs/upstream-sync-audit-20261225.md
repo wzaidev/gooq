@@ -68,3 +68,18 @@ These are Kotlin/JS/Yogurt ecosystem deliverables, not Go protocol features. If 
 7. Audit Highway/slice upload behavior against upstream commits; keep gooq API names stable.
 
 Every port requires wire/Schema evidence, unit tests and a clear distinction between offline validation and real QQ acceptance.
+
+## Implementation progress (2026-12-25)
+
+Completed and tested in `d594a7c` plus follow-up work:
+
+- Voice transcription group/c2c services and PC helper.
+- Friend categories fetch/create/delete/update; upstream `0x10eb_1` SetFriendCategory replaces old `0x1255_0` (zero backward-compat requirement).
+- Set friend do-not-disturb `0x5d6_19`.
+- Ptlogin cipher `0x773_0`.
+- Market face packages/keys APIs and tab types.
+- Friend delete/category/special-care events and structured `KickInfo`/`KickedType`.
+- Friend do-not-disturb/special-care/ring-id flags and member special-concern parsing.
+- Correction: custom-face descriptions were already implemented (`FetchCustomFaceDetail`/`ModifyCustomFace`); audit table above should treat them as covered.
+
+Remaining: full Collection CRUD/download API, typed group-album read-only metadata API, RawSsoPacket public observation API, typed Dataline parser/events/download API, fetchWholeMute helper, optional Milky/JS/Yogurt bridge decisions.
