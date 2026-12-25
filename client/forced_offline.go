@@ -120,7 +120,12 @@ func (c *PCClient) forceOffline(offline event.BotOfflineEvent) {
 	if reason == "" {
 		reason = offline.Message
 	}
-	offline = event.NewBotOfflineEvent(reason)
+	if offline.KickInfo != nil {
+		offline.Reason = event.SanitizeOfflineReason(reason)
+		offline.Message = offline.Reason
+	} else {
+		offline = event.NewBotOfflineEvent(reason)
+	}
 	cause := &system.ForcedOfflineError{Reason: offline.Reason}
 
 	c.lifecycleMu.Lock()

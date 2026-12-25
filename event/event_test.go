@@ -40,9 +40,9 @@ func TestKickReasonKeepsTitleTipAndEmptyState(t *testing.T) {
 		want  string
 	}{
 		{name: "both", title: "title", tip: "tip", want: "title: tip"},
-		{name: "title only", title: "title", want: "title: "},
-		{name: "tip only", tip: "tip", want: ": tip"},
-		{name: "empty push", want: ": "},
+		{name: "title only", title: "title", want: "title"},
+		{name: "tip only", tip: "tip", want: "tip"},
+		{name: "empty push", want: "Kicked by server"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			payload, err := wire.Marshal(acidifyschemas.SystemKickNTSchema, wire.Message{"title": test.title, "tip": test.tip})
@@ -54,8 +54,8 @@ func TestKickReasonKeepsTitleTipAndEmptyState(t *testing.T) {
 				t.Fatalf("events = %#v, %v", events, err)
 			}
 			offline := events[0].(BotOfflineEvent)
-			if offline.Reason != test.want || offline.Message != test.want {
-				t.Fatalf("offline = %#v, want %q", offline, test.want)
+			if offline.Reason != test.want || offline.Message != test.want || offline.KickInfo == nil || offline.KickInfo.Title != test.title || offline.KickInfo.Tip != test.tip {
+				t.Fatalf("offline = %#v, want %q with structured kick info", offline, test.want)
 			}
 		})
 	}

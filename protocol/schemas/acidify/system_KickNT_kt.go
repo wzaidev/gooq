@@ -11,8 +11,14 @@ var (
 func init() {
 	// SystemKickNTSchema is ported from kt:system/KickNT.kt.
 	SystemKickNTSchema = wire.NewSchema("KickNT",
+		wire.F("uin", 1, wire.Uint64),
+		wire.F("sameDevice", 2, wire.Uint32),
 		wire.F("tip", 3, wire.String),
 		wire.F("title", 4, wire.String),
+		wire.F("appId", 5, wire.Uint32),
+		wire.F("instanceId", 6, wire.Uint32),
+		wire.F("kickedType", 7, wire.Uint32),
+		wire.F("securityKickedType", 8, wire.Uint32),
 	)
 
 }

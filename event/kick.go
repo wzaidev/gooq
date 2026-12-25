@@ -11,11 +11,48 @@ import (
 
 const CommandKickNT = "trpc.qq_new_tech.status_svc.StatusService.KickNT"
 
+type KickedType int
+
+const (
+	KickedTypeMultiInst KickedType = iota
+	KickedTypeMobile
+	KickedTypePasswordChange
+	KickedTypeLowVersion
+	KickedTypeUnknown KickedType = -1
+)
+
+func ParseKickedType(value int) KickedType {
+	switch value {
+	case 0:
+		return KickedTypeMultiInst
+	case 1:
+		return KickedTypeMobile
+	case 2:
+		return KickedTypePasswordChange
+	case 3:
+		return KickedTypeLowVersion
+	default:
+		return KickedTypeUnknown
+	}
+}
+
+type KickInfo struct {
+	UIN                int64
+	SameDevice         bool
+	Title              string
+	Tip                string
+	AppID              int32
+	InstanceID         int32
+	KickedType         KickedType
+	SecurityKickedType int32
+}
+
 type BotOfflineEvent struct {
 	Reason string
 	// Message is the pre-Reason Go name retained for source compatibility.
 	// New producers set both fields to the same value.
-	Message string
+	Message  string
+	KickInfo *KickInfo
 }
 
 func (BotOfflineEvent) event() {}
@@ -52,6 +89,12 @@ func NewBotOfflineEvent(reason string) BotOfflineEvent {
 	return BotOfflineEvent{Reason: reason, Message: reason}
 }
 
+func NewBotOfflineEventWithKick(reason string, info *KickInfo) BotOfflineEvent {
+	event := NewBotOfflineEvent(reason)
+	event.KickInfo = info
+	return event
+}
+
 func KickTransformer() Transformer {
 	return TransformerFunc{Cmd: CommandKickNT, Build: func(_ context.Context, payload []byte) ([]Event, error) {
 		message, err := wire.Unmarshal(acidifyschemas.SystemKickNTSchema, payload)
@@ -61,6 +104,30 @@ func KickTransformer() Transformer {
 		title, _ := message["title"].(string)
 		tip, _ := message["tip"].(string)
 		reason := title + ": " + tip
-		return []Event{NewBotOfflineEvent(reason)}, nil
+		if title == "" && tip == "" {
+			reason = "Kicked by server"
+		} else if title == "" {
+			reason = tip
+		} else if tip == "" {
+			reason = title
+		}
+		asUint32 := func(key string) uint32 {
+			switch value := message[key].(type) {
+			case uint32:
+				return value
+			case uint64:
+				return uint32(value)
+			case int32:
+				return uint32(value)
+			}
+			return 0
+		}
+		uin, _ := message["uin"].(uint64)
+		info := &KickInfo{
+			UIN: int64(uin), SameDevice: asUint32("sameDevice") == 1, Title: title, Tip: tip,
+			AppID: int32(asUint32("appId")), InstanceID: int32(asUint32("instanceId")),
+			KickedType: ParseKickedType(int(int32(asUint32("kickedType")))), SecurityKickedType: int32(asUint32("securityKickedType")),
+		}
+		return []Event{NewBotOfflineEventWithKick(reason, info)}, nil
 	}}
 }
