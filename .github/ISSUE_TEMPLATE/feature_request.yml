@@ -1,0 +1,21 @@
+name: Feature request
+description: Propose a protocol, library or documentation improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+    validations:
+      required: true
+  - type: textarea
+    id: compatibility
+    attributes:
+      label: PC/Android impact and evidence
+      description: PC and Android stay in one module; explain adapter and compatibility impact.

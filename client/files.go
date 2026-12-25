@@ -1,0 +1,214 @@
+package client
+
+import (
+	"context"
+	"errors"
+
+	"github.com/wzaidev/gooq/highway"
+	"github.com/wzaidev/gooq/message"
+	acidifyschemas "github.com/wzaidev/gooq/protocol/schemas/acidify"
+	fileservice "github.com/wzaidev/gooq/protocol/service/file"
+	"github.com/wzaidev/gooq/wire"
+)
+
+func (c *PCClient) uploadFileData(ctx context.Context, commandID int32, source message.MediaSource, metadata message.MediaMetadata, extendInfo []byte) error {
+	uploader, err := c.HighwayUploader()
+	if err != nil {
+		return err
+	}
+	reader, err := source.Open()
+	if err != nil {
+		return err
+	}
+	uploadErr := uploader.Upload(ctx, highway.UploadRequest{
+		CommandID: commandID, Source: reader, DataSize: metadata.Size, MD5: metadata.MD5, ExtendInfo: extendInfo,
+	})
+	closeErr := reader.Close()
+	return errors.Join(uploadErr, closeErr)
+}
+
+func (c *PCClient) UploadAvatar(ctx context.Context, source message.MediaSource) error {
+	metadata, err := message.ReadMediaMetadata(source)
+	if err != nil {
+		return err
+	}
+	return c.uploadFileData(ctx, 90, source, metadata, []byte{})
+}
+
+func (c *PCClient) UploadGroupAvatar(ctx context.Context, groupUin int64, source message.MediaSource) error {
+	metadata, err := message.ReadMediaMetadata(source)
+	if err != nil {
+		return err
+	}
+	extra, err := wire.Marshal(acidifyschemas.MessageMediaGroupAvatarExtraSchema, wire.Message{
+		"type": int32(101), "groupUin": groupUin,
+		"field3": wire.Message{"field1": int32(1)}, "field5": int32(3), "field6": int32(1),
+	})
+	if err != nil {
+		return err
+	}
+	return c.uploadFileData(ctx, 3000, source, metadata, extra)
+}
+
+func (c *PCClient) UploadGroupFile(ctx context.Context, groupUin int64, fileName string, source message.MediaSource, parentFolderID string) (string, error) {
+	if parentFolderID == "" {
+		parentFolderID = fileservice.RootFolderId
+	}
+	metadata, err := message.ReadMediaMetadata(source)
+	if err != nil {
+		return "", err
+	}
+	input := fileservice.UploadGroupFileInput{
+		GroupUin: groupUin, FileName: fileName, FileSize: metadata.Size,
+		FileMd5: metadata.MD5, FileSha1: metadata.SHA1, FileTriSha1: metadata.TriSHA1, ParentFolderId: parentFolderID,
+	}
+	response, err := fileservice.CallUploadGroupFile(ctx, c.Dispatcher, input)
+	if err != nil {
+		return "", err
+	}
+	if !response.FileExist {
+		extra, err := buildGroupFileUploadExtra(c.Session.Clone().UIN, groupUin, fileName, metadata, response)
+		if err != nil {
+			return "", err
+		}
+		if err := c.uploadFileData(ctx, 71, source, metadata, extra); err != nil {
+			return "", err
+		}
+	}
+	if err := fileservice.CallBroadcastGroupFile(ctx, c.Dispatcher, fileservice.BroadcastGroupFileInput{
+		GroupUin: groupUin, FileId: response.FileId,
+	}); err != nil {
+		return "", err
+	}
+	return response.FileId, nil
+}
+
+func buildGroupFileUploadExtra(senderUin, groupUin int64, fileName string, metadata message.MediaMetadata, response fileservice.UploadGroupFileResult) ([]byte, error) {
+	return wire.Marshal(acidifyschemas.MessageMediaFileUploadExtSchema, wire.Message{
+		"unknown1": int32(100), "unknown2": int32(1), "unknown3": int32(0),
+		"entry": wire.Message{
+			"busiBuff": wire.Message{"senderUin": senderUin, "receiverUin": groupUin, "groupCode": groupUin},
+			"fileEntry": wire.Message{
+				"fileSize": metadata.Size, "md5": metadata.MD5, "checkKey": response.FileKey,
+				"md510M": metadata.MD510M, "sha3": []byte{}, "fileId": response.FileId, "uploadKey": response.CheckKey,
+			},
+			"clientInfo": wire.Message{
+				"clientType": int32(3), "appId": "100", "terminalType": int32(3), "clientVer": "1.1.1", "unknown": int32(4),
+			},
+			"fileNameInfo": wire.Message{"fileName": fileName},
+			"host": wire.Message{"hosts": []wire.Message{{
+				"url": wire.Message{"unknown": int32(1), "host": response.UploadIp}, "port": response.UploadPort,
+			}}},
+		},
+	})
+}
+
+func (c *PCClient) UploadPrivateFile(ctx context.Context, friendUin int64, fileName string, source message.MediaSource) (string, error) {
+	friendUID, err := c.GetUidByUin(ctx, friendUin)
+	if err != nil {
+		return "", err
+	}
+	metadata, err := message.ReadMediaMetadata(source)
+	if err != nil {
+		return "", err
+	}
+	input := fileservice.UploadPrivateFileInput{
+		SenderUid: c.Session.Clone().UID, ReceiverUid: friendUID, FileName: fileName, FileSize: metadata.Size,
+		FileMd5: metadata.MD5, FileSha1: metadata.SHA1, Md510M: metadata.MD510M, FileTriSha1: metadata.TriSHA1,
+	}
+	response, err := fileservice.CallUploadPrivateFile(ctx, c.Dispatcher, input)
+	if err != nil {
+		return "", err
+	}
+	if !response.FileExist {
+		extra, err := buildPrivateFileUploadExtra(c.Session.Clone().UIN, friendUin, fileName, metadata, response)
+		if err != nil {
+			return "", err
+		}
+		if err := c.uploadFileData(ctx, 95, source, metadata, extra); err != nil {
+			return "", err
+		}
+	}
+	_, err = fileservice.CallBroadcastPrivateFile(ctx, c.Dispatcher, fileservice.BroadcastPrivateFileInput{
+		FriendUin: friendUin, FriendUid: friendUID, FileId: response.FileId, FileMd510M: metadata.MD510M,
+		FileName: fileName, FileSize: metadata.Size, CrcMedia: response.FileCrcMedia,
+	})
+	if err != nil {
+		return "", err
+	}
+	return response.FileId, nil
+}
+
+func buildPrivateFileUploadExtra(senderUin, receiverUin int64, fileName string, metadata message.MediaMetadata, response fileservice.UploadPrivateFileResult) ([]byte, error) {
+	hosts := make([]wire.Message, 0, len(response.IpAndPorts))
+	for _, address := range response.IpAndPorts {
+		hosts = append(hosts, wire.Message{
+			"url": wire.Message{"unknown": int32(1), "host": address.Ip}, "port": address.Port,
+		})
+	}
+	return wire.Marshal(acidifyschemas.MessageMediaFileUploadExtSchema, wire.Message{
+		"unknown1": int32(100), "unknown2": int32(1), "unknown3": int32(0),
+		"entry": wire.Message{
+			"busiBuff": wire.Message{"senderUin": senderUin, "receiverUin": receiverUin},
+			"fileEntry": wire.Message{
+				"fileSize": metadata.Size, "md5": metadata.MD5, "checkKey": metadata.SHA1,
+				"md510M": metadata.MD510M, "sha3": metadata.TriSHA1,
+				"fileId": response.FileId, "uploadKey": response.UploadKey,
+			},
+			"clientInfo": wire.Message{
+				"clientType": int32(3), "appId": "100", "terminalType": int32(3), "clientVer": "1.1.1", "unknown": int32(4),
+			},
+			"fileNameInfo": wire.Message{"fileName": fileName},
+			"host":         wire.Message{"hosts": hosts},
+		},
+		"unknown200": int32(1),
+	})
+}
+
+func (c *PCClient) GetPrivateFileDownloadURL(ctx context.Context, friendUin int64, fileID, fileHash string, isSelfSend bool) (string, error) {
+	receiverUID := c.Session.Clone().UID
+	if isSelfSend {
+		var err error
+		receiverUID, err = c.GetUidByUin(ctx, friendUin)
+		if err != nil {
+			return "", err
+		}
+	}
+	return fileservice.CallGetPrivateFileDownloadUrl(ctx, c.Dispatcher, fileservice.GetPrivateFileDownloadUrlInput{
+		ReceiverUid: receiverUID, FileUuid: fileID, FileHash: fileHash,
+	})
+}
+
+func (c *PCClient) GetGroupFileDownloadURL(ctx context.Context, groupUin int64, fileID string) (string, error) {
+	return fileservice.CallGetGroupFileDownloadUrl(ctx, c.Dispatcher, fileservice.GetGroupFileDownloadUrlInput{GroupUin: groupUin, FileId: fileID})
+}
+
+func (c *PCClient) GetGroupFileList(ctx context.Context, groupUin int64, targetDirectory string, startIndex int32) (fileservice.GroupFileSystemList, error) {
+	if targetDirectory == "" {
+		targetDirectory = fileservice.RootFolderId
+	}
+	return fileservice.CallGetAllGroupFiles(ctx, c.Dispatcher, groupUin, targetDirectory, startIndex)
+}
+
+func (c *PCClient) RenameGroupFile(ctx context.Context, groupUin int64, fileID, parentFolderID, newFileName string) error {
+	return fileservice.CallRenameGroupFile(ctx, c.Dispatcher, fileservice.RenameGroupFileInput{GroupUin: groupUin, FileId: fileID, ParentFolderId: parentFolderID, NewFileName: newFileName})
+}
+func (c *PCClient) MoveGroupFile(ctx context.Context, groupUin int64, fileID, parentFolderID, targetFolderID string) error {
+	return fileservice.CallMoveGroupFile(ctx, c.Dispatcher, fileservice.MoveGroupFileInput{GroupUin: groupUin, FileId: fileID, ParentFolderId: parentFolderID, TargetFolderId: targetFolderID})
+}
+func (c *PCClient) DeleteGroupFile(ctx context.Context, groupUin int64, fileID string) error {
+	return fileservice.CallDeleteGroupFile(ctx, c.Dispatcher, fileservice.DeleteGroupFileInput{GroupUin: groupUin, FileId: fileID})
+}
+func (c *PCClient) PersistGroupFile(ctx context.Context, groupUin int64, fileID string) error {
+	return fileservice.CallPersistGroupFile(ctx, c.Dispatcher, fileservice.PersistGroupFileInput{GroupUin: groupUin, FileId: fileID})
+}
+func (c *PCClient) CreateGroupFolder(ctx context.Context, groupUin int64, folderName string) (string, error) {
+	result, err := fileservice.CallCreateGroupFolder(ctx, c.Dispatcher, fileservice.CreateGroupFolderInput{GroupUin: groupUin, FolderName: folderName})
+	return result.FolderId, err
+}
+func (c *PCClient) RenameGroupFolder(ctx context.Context, groupUin int64, folderID, newFolderName string) error {
+	return fileservice.CallRenameGroupFolder(ctx, c.Dispatcher, fileservice.RenameGroupFolderInput{GroupUin: groupUin, FolderId: folderID, NewFolderName: newFolderName})
+}
+func (c *PCClient) DeleteGroupFolder(ctx context.Context, groupUin int64, folderID string) error {
+	return fileservice.CallDeleteGroupFolder(ctx, c.Dispatcher, fileservice.DeleteGroupFolderInput{GroupUin: groupUin, FolderId: folderID})
+}

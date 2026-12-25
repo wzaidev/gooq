@@ -1,0 +1,584 @@
+source	source_path	go_paths	audit_status	behavior_evidence	notes
+acidify	AbstractBot.kt	client; client/androidlogin; protocol/system	mapped	client tests; client/androidlogin tests; protocol/system tests	Checked UIN/UID, lazy construct-login and initial-online ordering are covered.
+acidify	AndroidBot.kt	client; client/androidlogin; protocol/system	mapped	client tests; client/androidlogin tests; protocol/system tests	Checked UIN/UID, lazy construct-login and initial-online ordering are covered.
+acidify	Bot.kt	client; client/androidlogin; protocol/system	mapped	client tests; client/androidlogin tests; protocol/system tests	Checked UIN/UID, lazy construct-login and initial-online ordering are covered.
+acidify	common/AcidifyDsl.kt	common; common/sign; common/media	mapped	common tests; common/sign tests; common/media tests	Models, JSON, signing and media source.
+acidify	common/android/AndroidAppInfo.kt	common/android; common/sign/android	mapped	common/android tests; common/sign/android tests	Android models/providers; Basic challenge correction remains tracked in audit.
+acidify	common/android/AndroidLegacyAppInfo.kt	common/android; common/sign/android	mapped	common/android tests; common/sign/android tests	Android models/providers; Basic challenge correction remains tracked in audit.
+acidify	common/android/AndroidLegacyUrlSignProvider.kt	common/android; common/sign/android	mapped	common/android tests; common/sign/android tests	Android models/providers; Basic challenge correction remains tracked in audit.
+acidify	common/android/AndroidSessionStore.kt	common/android; common/sign/android	mapped	common/android tests; common/sign/android tests	Android models/providers; Basic challenge correction remains tracked in audit.
+acidify	common/android/AndroidSignProvider.kt	common/android; common/sign/android	mapped	common/android tests; common/sign/android tests	Android models/providers; Basic challenge correction remains tracked in audit.
+acidify	common/android/AndroidUrlSignProvider.kt	common/android; common/sign/android	mapped	common/android tests; common/sign/android tests	Android models/providers; Basic challenge correction remains tracked in audit.
+acidify	common/AppInfo.kt	common; common/sign; common/media	mapped	common tests; common/sign tests; common/media tests	Models, JSON, signing and media source.
+acidify	common/ByteArrayMediaSource.kt	common; common/sign; common/media	mapped	common tests; common/sign tests; common/media tests	Models, JSON, signing and media source.
+acidify	common/CommandWhitelist.kt	common; common/sign; common/media	mapped	common tests; common/sign tests; common/media tests	Models, JSON, signing and media source.
+acidify	common/LagrangeUrlSignProvider.kt	common; common/sign; common/media	mapped	common tests; common/sign tests; common/media tests	Models, JSON, signing and media source.
+acidify	common/MediaSource.kt	common; common/sign; common/media	mapped	common tests; common/sign tests; common/media tests	Models, JSON, signing and media source.
+acidify	common/SessionStore.kt	common; common/sign; common/media	mapped	common tests; common/sign tests; common/media tests	Models, JSON, signing and media source.
+acidify	common/SignProvider.kt	common; common/sign; common/media	mapped	common tests; common/sign tests; common/media tests	Models, JSON, signing and media source.
+acidify	common/SignResult.kt	common; common/sign; common/media	mapped	common tests; common/sign tests; common/media tests	Models, JSON, signing and media source.
+acidify	common/SsoResponse.kt	common; common/sign; common/media	mapped	common tests; common/sign tests; common/media tests	Models, JSON, signing and media source.
+acidify	common/UnsafeAcidifyApi.kt	common; common/sign; common/media	mapped	common tests; common/sign tests; common/media tests	Models, JSON, signing and media source.
+acidify	common/UrlSignProvider.kt	common; common/sign; common/media	mapped	common tests; common/sign tests; common/media tests	Models, JSON, signing and media source.
+acidify	entity/BotEntity.kt	entity; client/entities.go; client/androidlogin/entities.go	mapped	entity tests; client entity tests	Live bindings, cancellation and owner references.
+acidify	entity/BotFriend.kt	entity; client/entities.go; client/androidlogin/entities.go	mapped	entity tests; client entity tests	Live bindings, cancellation and owner references.
+acidify	entity/BotGroup.kt	entity; client/entities.go; client/androidlogin/entities.go	mapped	entity tests; client entity tests	Live bindings, cancellation and owner references.
+acidify	entity/BotGroupMember.kt	entity; client/entities.go; client/androidlogin/entities.go	mapped	entity tests; client entity tests	Live bindings, cancellation and owner references.
+acidify	entity/internal/BotEntityCache.kt	entity; client/entities.go; client/androidlogin/entities.go	mapped	entity tests; client entity tests	Live bindings, cancellation and owner references.
+acidify	event/AcidifyEvent.kt	event; client/events.go; client/androidlogin	mapped	event tests; client event tests	Acidify MsgPush/Kick and live event state.
+acidify	event/AndroidSessionStoreUpdatedEvent.kt	event; client/events.go; client/androidlogin	mapped	event tests; client event tests	Acidify MsgPush/Kick and live event state.
+acidify	event/BotOfflineEvent.kt	event; client/events.go; client/androidlogin	mapped	event tests; client event tests	Acidify MsgPush/Kick and live event state.
+acidify	event/FriendDoNotDisturbChangeEvent.kt	event; client/events.go; client/androidlogin	mapped	event tests; client event tests	Acidify MsgPush/Kick and live event state.
+acidify	event/FriendFileUploadEvent.kt	event; client/events.go; client/androidlogin	mapped	event tests; client event tests	Acidify MsgPush/Kick and live event state.
+acidify	event/FriendNudgeEvent.kt	event; client/events.go; client/androidlogin	mapped	event tests; client event tests	Acidify MsgPush/Kick and live event state.
+acidify	event/FriendRequestEvent.kt	event; client/events.go; client/androidlogin	mapped	event tests; client event tests	Acidify MsgPush/Kick and live event state.
+acidify	event/GroupAdminChangeEvent.kt	event; client/events.go; client/androidlogin	mapped	event tests; client event tests	Acidify MsgPush/Kick and live event state.
+acidify	event/GroupDisbandEvent.kt	event; client/events.go; client/androidlogin	mapped	event tests; client event tests	Acidify MsgPush/Kick and live event state.
+acidify	event/GroupEssenceMessageChangeEvent.kt	event; client/events.go; client/androidlogin	mapped	event tests; client event tests	Acidify MsgPush/Kick and live event state.
+acidify	event/GroupFileUploadEvent.kt	event; client/events.go; client/androidlogin	mapped	event tests; client event tests	Acidify MsgPush/Kick and live event state.
+acidify	event/GroupInvitationEvent.kt	event; client/events.go; client/androidlogin	mapped	event tests; client event tests	Acidify MsgPush/Kick and live event state.
+acidify	event/GroupInvitedJoinRequestEvent.kt	event; client/events.go; client/androidlogin	mapped	event tests; client event tests	Acidify MsgPush/Kick and live event state.
+acidify	event/GroupJoinRequestEvent.kt	event; client/events.go; client/androidlogin	mapped	event tests; client event tests	Acidify MsgPush/Kick and live event state.
+acidify	event/GroupMemberDecreaseEvent.kt	event; client/events.go; client/androidlogin	mapped	event tests; client event tests	Acidify MsgPush/Kick and live event state.
+acidify	event/GroupMemberIncreaseEvent.kt	event; client/events.go; client/androidlogin	mapped	event tests; client event tests	Acidify MsgPush/Kick and live event state.
+acidify	event/GroupMessageReactionEvent.kt	event; client/events.go; client/androidlogin	mapped	event tests; client event tests	Acidify MsgPush/Kick and live event state.
+acidify	event/GroupMsgMaskChangeEvent.kt	event; client/events.go; client/androidlogin	mapped	event tests; client event tests	Acidify MsgPush/Kick and live event state.
+acidify	event/GroupMuteEvent.kt	event; client/events.go; client/androidlogin	mapped	event tests; client event tests	Acidify MsgPush/Kick and live event state.
+acidify	event/GroupNameChangeEvent.kt	event; client/events.go; client/androidlogin	mapped	event tests; client event tests	Acidify MsgPush/Kick and live event state.
+acidify	event/GroupNudgeEvent.kt	event; client/events.go; client/androidlogin	mapped	event tests; client event tests	Acidify MsgPush/Kick and live event state.
+acidify	event/GroupSpecialTitleGrantEvent.kt	event; client/events.go; client/androidlogin	mapped	event tests; client event tests	Acidify MsgPush/Kick and live event state.
+acidify	event/GroupWholeMuteEvent.kt	event; client/events.go; client/androidlogin	mapped	event tests; client event tests	Acidify MsgPush/Kick and live event state.
+acidify	event/internal/AbstractTransformer.kt	event; client/events.go; client/androidlogin	mapped	event tests; client event tests	Acidify MsgPush/Kick and live event state.
+acidify	event/internal/KickTransformer.kt	event; client/events.go; client/androidlogin	mapped	event tests; client event tests	Acidify MsgPush/Kick and live event state.
+acidify	event/internal/MsgPushTransformer.kt	event; client/events.go; client/androidlogin	mapped	event tests; client event tests	Acidify MsgPush/Kick and live event state.
+acidify	event/MessageRecallEvent.kt	event; client/events.go; client/androidlogin	mapped	event tests; client event tests	Acidify MsgPush/Kick and live event state.
+acidify	event/MessageReceiveEvent.kt	event; client/events.go; client/androidlogin	mapped	event tests; client event tests	Acidify MsgPush/Kick and live event state.
+acidify	event/PinChangedEvent.kt	event; client/events.go; client/androidlogin	mapped	event tests; client event tests	Acidify MsgPush/Kick and live event state.
+acidify	event/QRCodeGeneratedEvent.kt	event; client/events.go; client/androidlogin	mapped	event tests; client event tests	Acidify MsgPush/Kick and live event state.
+acidify	event/QRCodeStateQueryEvent.kt	event; client/events.go; client/androidlogin	mapped	event tests; client event tests	Acidify MsgPush/Kick and live event state.
+acidify	event/SessionStoreUpdatedEvent.kt	event; client/events.go; client/androidlogin	mapped	event tests; client event tests	Acidify MsgPush/Kick and live event state.
+acidify	exception/BotOnlineException.kt	protocol/service; protocol/system; client; web	mapped	static-review-only	Error fields/types have counterparts; no additional gap found.
+acidify	exception/MessageSendException.kt	protocol/service; protocol/system; client; web	mapped	static-review-only	Error fields/types have counterparts; no additional gap found.
+acidify	exception/OidbException.kt	protocol/service; protocol/system; client; web	mapped	static-review-only	Error fields/types have counterparts; no additional gap found.
+acidify	exception/ServiceException.kt	protocol/service; protocol/system; client; web	mapped	static-review-only	Error fields/types have counterparts; no additional gap found.
+acidify	exception/ServiceInternalException.kt	protocol/service; protocol/system; client; web	mapped	static-review-only	Error fields/types have counterparts; no additional gap found.
+acidify	exception/SessionRenewalException.kt	protocol/service; protocol/system; client; web	mapped	static-review-only	Error fields/types have counterparts; no additional gap found.
+acidify	exception/UnstableNetworkException.kt	protocol/service; protocol/system; client; web	mapped	static-review-only	Error fields/types have counterparts; no additional gap found.
+acidify	exception/UrlSignException.kt	protocol/service; protocol/system; client; web	mapped	static-review-only	Error fields/types have counterparts; no additional gap found.
+acidify	exception/WebApiException.kt	protocol/service; protocol/system; client; web	mapped	static-review-only	Error fields/types have counterparts; no additional gap found.
+acidify	exception/WtLoginException.kt	protocol/service; protocol/system; client; web	mapped	static-review-only	Error fields/types have counterparts; no additional gap found.
+acidify	FileOps.kt	client; client/androidlogin; web	mapped	client tests; client/androidlogin tests; web tests	Public wrappers and direct request behavior covered.
+acidify	FriendOps.kt	client; client/androidlogin; web	mapped	client tests; client/androidlogin tests; web tests	Public wrappers and direct request behavior covered.
+acidify	GroupOps.kt	client; client/androidlogin; web	mapped	client tests; client/androidlogin tests; web tests	Public wrappers and direct request behavior covered.
+acidify	internal/AbstractClient.kt	client; client/androidlogin; protocol/system	mapped	client tests; client/androidlogin tests; protocol/system tests	Checked UIN/UID, lazy construct-login and initial-online ordering are covered.
+acidify	internal/context/AbstractContext.kt	protocol/service; protocol/system	mapped	protocol/service tests; protocol/system tests	Shared service/lifecycle base.
+acidify	internal/context/FlashTransferContext.kt	flash; client; client/androidlogin	mapped	flash tests	Acidify Accept/Expect/Connection/Accept-Encoding header profile has direct tests.
+acidify	internal/context/HighwayContext.kt	highway; client; client/androidlogin	mapped	highway tests; flash tests; client media/file tests	Owned blocking readers close on cancellation, drain and close exactly once; caller-owned readers are not forced closed.
+acidify	internal/context/PacketContext.kt	protocol/system; client; client/androidlogin	mapped	protocol/system transport tests; client tests	Initial-online intent, lazy startup and single visible 15-item queue have regression tests.
+acidify	internal/context/TicketContext.kt	ticket; client/contexts.go; client/androidlogin/contexts.go	mapped	ticket tests; client context tests	Redirect-chain cookies and dynamic keyIndex covered.
+acidify	internal/crypto/aes/AES.kt	crypto/aes; crypto/aesgcm	mapped	crypto/aes tests; crypto/aesgcm tests	FIPS/NIST vectors; login envelope kept separate.
+acidify	internal/crypto/aes/AesCore.kt	crypto/aes; crypto/aesgcm	mapped	crypto/aes tests; crypto/aesgcm tests	FIPS/NIST vectors; login envelope kept separate.
+acidify	internal/crypto/aes/AesGcmProvider.kt	crypto/aes; crypto/aesgcm	mapped	crypto/aes tests; crypto/aesgcm tests	FIPS/NIST vectors; login envelope kept separate.
+acidify	internal/crypto/aes/AesModes.kt	crypto/aes; crypto/aesgcm	mapped	crypto/aes tests; crypto/aesgcm tests	FIPS/NIST vectors; login envelope kept separate.
+acidify	internal/crypto/aes/GcmHelper.kt	crypto/aes; crypto/aesgcm	mapped	crypto/aes tests; crypto/aesgcm tests	FIPS/NIST vectors; login envelope kept separate.
+acidify	internal/crypto/ecdh/Ecdh.kt	crypto/ecdh	mapped	crypto/ecdh tests	Independent algorithm vectors.
+acidify	internal/crypto/ecdh/EcdhCurve.kt	crypto/ecdh	mapped	crypto/ecdh tests	Independent algorithm vectors.
+acidify	internal/crypto/ecdh/EcdhProvider.kt	crypto/ecdh	mapped	crypto/ecdh tests	Independent algorithm vectors.
+acidify	internal/crypto/ecdh/EllipticCurve.kt	crypto/ecdh	mapped	crypto/ecdh tests	Independent algorithm vectors.
+acidify	internal/crypto/ecdh/PrimeField.kt	crypto/ecdh	mapped	crypto/ecdh tests	Independent algorithm vectors.
+acidify	internal/crypto/ecdh/PureEcdhProvider.kt	crypto/ecdh	mapped	crypto/ecdh tests	Independent algorithm vectors.
+acidify	internal/crypto/hash/MD5.kt	crypto/hash	mapped	crypto/hash tests	Hash/HMAC and SHA1Stream endian coverage.
+acidify	internal/crypto/hash/MD5Stream.kt	crypto/hash	mapped	crypto/hash tests	Hash/HMAC and SHA1Stream endian coverage.
+acidify	internal/crypto/hash/SHA1.kt	crypto/hash	mapped	crypto/hash tests	Hash/HMAC and SHA1Stream endian coverage.
+acidify	internal/crypto/hash/SHA1Stream.kt	crypto/hash	mapped	crypto/hash tests	Hash/HMAC and SHA1Stream endian coverage.
+acidify	internal/crypto/hash/SHA256.kt	crypto/hash	mapped	crypto/hash tests	Hash/HMAC and SHA1Stream endian coverage.
+acidify	internal/crypto/pow/POW.kt	crypto/pow	mapped	crypto/pow tests	Independent algorithm vectors.
+acidify	internal/crypto/tea/TEA.kt	crypto/tea	mapped	crypto/tea tests	Independent algorithm vectors.
+acidify	internal/json/GroupAnnounce.kt	web; client/login	mapped	web profile tests; client/login tests	Kotlin defaults, numeric GroupUIN and exact-case/non-null decoding are covered.
+acidify	internal/json/GroupEssence.kt	web; client/login	mapped	web profile tests; client/login tests	Kotlin defaults, numeric GroupUIN and exact-case/non-null decoding are covered.
+acidify	internal/json/message/ForwardJsonPayload.kt	web; ticket; client/login	mapped	web tests; ticket tests; client/login tests	JSON request/response mapping.
+acidify	internal/json/message/ForwardXmlPayload.kt	web; ticket; client/login	mapped	web tests; ticket tests; client/login tests	JSON request/response mapping.
+acidify	internal/json/message/LightAppJsonModule.kt	web; ticket; client/login	mapped	web tests; ticket tests; client/login tests	JSON request/response mapping.
+acidify	internal/json/NTLogin.kt	web; client/login	mapped	web profile tests; client/login tests	Kotlin defaults, numeric GroupUIN and exact-case/non-null decoding are covered.
+acidify	internal/KuromeClient.kt	client; client/androidlogin; protocol/system	mapped	client tests; client/androidlogin tests; protocol/system tests	Checked UIN/UID, lazy construct-login and initial-online ordering are covered.
+acidify	internal/LagrangeClient.kt	client; client/androidlogin; protocol/system	mapped	client tests; client/androidlogin tests; protocol/system tests	Checked UIN/UID, lazy construct-login and initial-online ordering are covered.
+acidify	internal/proto/login/AndroidTlvBody542.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/login/AndroidTlvBody543.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/login/NTEcdh.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/login/NTLogin.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/login/TlvBody543.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/login/TlvQRCodeBodyD1.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/action/C2CRecallMsg.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/action/GroupRecallMsg.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/action/LongMsgInterface.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/action/PbSendMsg.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/action/SsoGetC2cMsg.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/action/SsoGetGroupMsg.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/action/SsoGetPeerSeq.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/action/SsoReadedReport.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/Attr.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/CommonMessage.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/ContentHead.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/Elem.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/elem/CommonElem.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/elem/CustomFace.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/elem/ExtraInfo.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/elem/Face.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/elem/GeneralFlags.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/elem/LightAppElem.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/elem/MarketFace.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/elem/NotOnlineImage.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/elem/RichMsg.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/elem/SourceMsg.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/elem/Text.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/elem/TransElem.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/elem/VideoFile.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/extra/ExtSnsFlagChange.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/extra/FriendRecall.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/extra/FriendRequest.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/extra/FriendRequestExtractVia.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/extra/GeneralGrayTip.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/extra/GroupAdminChange.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/extra/GroupEssenceMessageChange.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/extra/GroupFileExtra.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/extra/GroupGeneral0x2DC.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/extra/GroupInvitation.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/extra/GroupInvitedJoinRequest.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/extra/GroupJoinRequest.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/extra/GroupMemberChange.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/extra/GroupMute.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/extra/GroupNameChange.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/extra/GroupReaction.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/extra/GroupReactionExtra.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/extra/GroupRecall.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/extra/GroupSpecialTitleGrant.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/extra/MarkdownExtra.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/extra/PrivateFileExtra.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/extra/QBigFaceExtra.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/extra/QSmallFaceExtra.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/extra/SourceMsgResvAttr.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/extra/TextResvAttr.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/media/FileId.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/media/FileUploadExt.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/media/FlashTransfer.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/media/GroupAvatarExtra.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/media/Highway.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/media/MsgInfo.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/media/NTV2RichMediaHighwayExt.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/media/NTV2RichMediaReq.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/media/NTV2RichMediaResp.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/media/SubCmd0x501.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/MessageBody.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/NotOnlineFile.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/Ptt.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/PushMsg.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/PushMsgType.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/RichText.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/RoutingHead.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/SendContentHead.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/SendRoutingHead.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/TmpPtt.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/Trans211.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/message/Trans211TmpMsg.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/misc/FaceRoam.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/misc/UserInfoKey.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/oidb/Oidb.0x102a_0.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/oidb/Oidb.0x102a_1.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/oidb/Oidb.0x1096_1.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/oidb/Oidb.0x1097_1.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/oidb/Oidb.0x10c0.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/oidb/Oidb.0x10c8.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/oidb/Oidb.0x112a_2.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/oidb/Oidb.0x1253_1.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/oidb/Oidb.0x126b_0.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/oidb/Oidb.0x12b3_0.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/oidb/Oidb.0x5cf_11.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/oidb/Oidb.0x5d6.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/oidb/Oidb.0x6d6.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/oidb/Oidb.0x6d7.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/oidb/Oidb.0x6d8_1.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/oidb/Oidb.0x6d9_4.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/oidb/Oidb.0x7e5_104.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/oidb/Oidb.0x88d_0.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/oidb/Oidb.0x89a_0.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/oidb/Oidb.0x89a_15.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/oidb/Oidb.0x8a0_1.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/oidb/Oidb.0x8fc.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/oidb/Oidb.0x9082_1.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/oidb/Oidb.0x9083_1.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/oidb/Oidb.0x9154_1.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/oidb/Oidb.0x9a2_12.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/oidb/Oidb.0xb5d_44.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/oidb/Oidb.0xd69_0.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/oidb/Oidb.0xd72_0.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/oidb/Oidb.0xe37.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/oidb/Oidb.0xeac.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/oidb/Oidb.0xed3_1.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/oidb/Oidb.0xfd4_1.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/oidb/Oidb.0xfe1_2.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/oidb/Oidb.0xfe5_2.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/oidb/Oidb.0xfe7_3.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/oidb/Oidb.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/system/AndroidDeviceReport.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/system/AndroidThirdPartyLoginResponse.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/system/DeviceInfo.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/system/KickNT.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/system/OnlineBusinessInfo.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/system/RegisterInfo.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/system/RegisterInfoResponse.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/system/SsoHeartBeat.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/system/SsoInfoSyncReq.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/system/SsoInfoSyncResp.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/system/SsoReservedFields.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/system/SsoSecureInfo.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/proto/system/UnRegisterInfo.kt	protocol/schemas/acidify	mapped	docs/schema-inventory.json; protocol/schemas/acidify tests	Generated schema; 130 files / 403 classes / 1589 fields.
+acidify	internal/service/EncryptType.kt	protocol/service/EncryptType.kt; client; client/androidlogin	mapped	protocol/service/EncryptType.kt tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/file/BroadcastGroupFile.kt	protocol/service/file; client; client/androidlogin	mapped	protocol/service/file tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/file/BroadcastPrivateFile.kt	protocol/service/file; client; client/androidlogin	mapped	protocol/service/file tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/file/CreateGroupFolder.kt	protocol/service/file; client; client/androidlogin	mapped	protocol/service/file tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/file/DeleteGroupFile.kt	protocol/service/file; client; client/androidlogin	mapped	protocol/service/file tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/file/DeleteGroupFolder.kt	protocol/service/file; client; client/androidlogin	mapped	protocol/service/file tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/file/GetGroupFileDownloadUrl.kt	protocol/service/file; client; client/androidlogin	mapped	protocol/service/file tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/file/GetGroupFileList.kt	protocol/service/file; client; client/androidlogin	mapped	protocol/service/file tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/file/GetPrivateFileDownloadUrl.kt	protocol/service/file; client; client/androidlogin	mapped	protocol/service/file tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/file/MoveGroupFile.kt	protocol/service/file; client; client/androidlogin	mapped	protocol/service/file tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/file/PersistGroupFile.kt	protocol/service/file; client; client/androidlogin	mapped	protocol/service/file tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/file/RenameGroupFile.kt	protocol/service/file; client; client/androidlogin	mapped	protocol/service/file tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/file/RenameGroupFolder.kt	protocol/service/file; client; client/androidlogin	mapped	protocol/service/file tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/file/UploadGroupFile.kt	protocol/service/file; client; client/androidlogin	mapped	protocol/service/file tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/file/UploadPrivateFile.kt	protocol/service/file; client; client/androidlogin	mapped	protocol/service/file tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/friend/DeleteFriend.kt	protocol/service/friend; client; client/androidlogin	mapped	protocol/service/friend tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/friend/FetchFriendRequests.kt	protocol/service/friend; client; client/androidlogin	mapped	protocol/service/friend tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/friend/FetchFriends.kt	protocol/service/friend; client; client/androidlogin	mapped	protocol/service/friend tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/friend/SendProfileLike.kt	protocol/service/friend; client; client/androidlogin	mapped	protocol/service/friend tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/friend/SetFilteredFriendRequest.kt	protocol/service/friend; client; client/androidlogin	mapped	protocol/service/friend tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/friend/SetNormalFriendRequest.kt	protocol/service/friend; client; client/androidlogin	mapped	protocol/service/friend tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/group/FetchGroupExtraInfo.kt	protocol/service/group; client; client/androidlogin	mapped	protocol/service/group tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/group/FetchGroupMembers.kt	protocol/service/group; client; client/androidlogin	mapped	protocol/service/group tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/group/FetchGroupMessageReactionUsers.kt	protocol/service/group; client; client/androidlogin	mapped	protocol/service/group tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/group/FetchGroupNotifications.kt	protocol/service/group; client; client/androidlogin	mapped	protocol/service/group tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/group/FetchGroups.kt	protocol/service/group; client; client/androidlogin	mapped	protocol/service/group tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/group/KickMember.kt	protocol/service/group; client; client/androidlogin	mapped	protocol/service/group tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/group/QuitGroup.kt	protocol/service/group; client; client/androidlogin	mapped	protocol/service/group tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/group/SendGroupNudge.kt	protocol/service/group; client; client/androidlogin	mapped	protocol/service/group tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/group/SetGroupEssenceMessage.kt	protocol/service/group; client; client/androidlogin	mapped	protocol/service/group tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/group/SetGroupMessageReaction.kt	protocol/service/group; client; client/androidlogin	mapped	protocol/service/group tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/group/SetGroupName.kt	protocol/service/group; client; client/androidlogin	mapped	protocol/service/group tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/group/SetGroupRequest.kt	protocol/service/group; client; client/androidlogin	mapped	protocol/service/group tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/group/SetGroupWholeMute.kt	protocol/service/group; client; client/androidlogin	mapped	protocol/service/group tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/group/SetMemberAdmin.kt	protocol/service/group; client; client/androidlogin	mapped	protocol/service/group tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/group/SetMemberCard.kt	protocol/service/group; client; client/androidlogin	mapped	protocol/service/group tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/group/SetMemberMute.kt	protocol/service/group; client; client/androidlogin	mapped	protocol/service/group tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/group/SetMemberTitle.kt	protocol/service/group; client; client/androidlogin	mapped	protocol/service/group tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/message/FetchFriendMessages.kt	protocol/service/message; client; client/androidlogin	mapped	protocol/service/message tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/message/FetchGroupMessages.kt	protocol/service/message; client; client/androidlogin	mapped	protocol/service/message tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/message/GetFriendLatestSequence.kt	protocol/service/message; client; client/androidlogin	mapped	protocol/service/message tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/message/RecallFriendMessage.kt	protocol/service/message; client; client/androidlogin	mapped	protocol/service/message tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/message/RecallGroupMessage.kt	protocol/service/message; client; client/androidlogin	mapped	protocol/service/message tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/message/RecvLongMsg.kt	protocol/service/message; client; client/androidlogin	mapped	protocol/service/message tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/message/ReportMessageRead.kt	protocol/service/message; client; client/androidlogin	mapped	protocol/service/message tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/message/RichMediaDownload.kt	protocol/service/message; client; client/androidlogin	mapped	protocol/service/message tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/message/RichMediaUpload.kt	protocol/service/message; client; client/androidlogin	mapped	protocol/service/message tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/message/SendFriendMessage.kt	protocol/service/message; client; client/androidlogin	mapped	protocol/service/message tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/message/SendFriendNudge.kt	protocol/service/message; client; client/androidlogin	mapped	protocol/service/message tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/message/SendGroupMessage.kt	protocol/service/message; client; client/androidlogin	mapped	protocol/service/message tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/message/SendLongMsg.kt	protocol/service/message; client; client/androidlogin	mapped	protocol/service/message tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/OidbServiceBase.kt	protocol/service/OidbServiceBase.kt; client; client/androidlogin	mapped	protocol/service/OidbServiceBase.kt tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/RequestType.kt	protocol/service/RequestType.kt; client; client/androidlogin	mapped	protocol/service/RequestType.kt tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/ServiceBase.kt	protocol/service/ServiceBase.kt; client; client/androidlogin	mapped	protocol/service/ServiceBase.kt tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/system/Alive.kt	protocol/service/system; client; client/androidlogin	mapped	protocol/service/system tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/system/AndroidFetchClientKey.kt	protocol/service/system; client; client/androidlogin	mapped	protocol/service/system tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/system/AndroidInfoSync.kt	protocol/service/system; client; client/androidlogin	mapped	protocol/service/system tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/system/BotOffline.kt	protocol/service/system; client; client/androidlogin	mapped	protocol/service/system tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/system/BotOnline.kt	protocol/service/system; client; client/androidlogin	mapped	protocol/service/system tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/system/FetchClientKey.kt	protocol/service/system; client; client/androidlogin	mapped	protocol/service/system tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/system/FetchCustomFace.kt	protocol/service/system; client; client/androidlogin	mapped	protocol/service/system tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/system/FetchFaceDetails.kt	protocol/service/system; client; client/androidlogin	mapped	protocol/service/system tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/system/FetchHighwayInfo.kt	protocol/service/system; client; client/androidlogin	mapped	protocol/service/system tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/system/FetchPins.kt	protocol/service/system; client; client/androidlogin	mapped	protocol/service/system tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/system/FetchPSKey.kt	protocol/service/system; client; client/androidlogin	mapped	protocol/service/system tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/system/FetchUserInfo.kt	protocol/service/system; client; client/androidlogin	mapped	protocol/service/system tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/system/Heartbeat.kt	protocol/service/system; client; client/androidlogin	mapped	protocol/service/system tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/system/KeyExchange.kt	protocol/service/system; client; client/androidlogin	mapped	protocol/service/system tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/system/NTLogin.kt	protocol/service/system; client; client/androidlogin	mapped	protocol/service/system tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/system/SetFriendPin.kt	protocol/service/system; client; client/androidlogin	mapped	protocol/service/system tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/system/SetGroupPin.kt	protocol/service/system; client; client/androidlogin	mapped	protocol/service/system tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/system/SetUserProfile.kt	protocol/service/system; client; client/androidlogin	mapped	protocol/service/system tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/service/system/WtLogin.kt	protocol/service/system; client; client/androidlogin	mapped	protocol/service/system tests; client tests	All 73 internal/service files statically compared; default-field fixes have wire goldens.
+acidify	internal/tlv/AndroidTlv.kt	protocol/tlv	mapped	protocol/tlv tests	TLV/default/consumption/wrap behavior covered.
+acidify	internal/tlv/Tlv.kt	protocol/tlv	mapped	protocol/tlv tests	TLV/default/consumption/wrap behavior covered.
+acidify	internal/tlv/TlvBuilder.kt	protocol/tlv	mapped	protocol/tlv tests	TLV/default/consumption/wrap behavior covered.
+acidify	internal/tlv/TlvQRCode.kt	protocol/tlv	mapped	protocol/tlv tests	TLV/default/consumption/wrap behavior covered.
+acidify	internal/util/BinaryExt.kt	binary; common/media; message; protocol/service	mapped	binary tests; common/media tests; message tests	Utility behavior statically compared; no additional gap found.
+acidify	internal/util/BinaryReader.kt	binary; common/media; message; protocol/service	mapped	binary tests; common/media tests; message tests	Utility behavior statically compared; no additional gap found.
+acidify	internal/util/ContractHook.kt	binary; common/media; message; protocol/service	mapped	binary tests; common/media tests; message tests	Utility behavior statically compared; no additional gap found.
+acidify	internal/util/GenerateDeviceInfo.kt	binary; common/media; message; protocol/service	mapped	binary tests; common/media tests; message tests	Utility behavior statically compared; no additional gap found.
+acidify	internal/util/GenerateTrace.kt	binary; common/media; message; protocol/service	mapped	binary tests; common/media tests; message tests	Utility behavior statically compared; no additional gap found.
+acidify	internal/util/Gzip.kt	binary; common/media; message; protocol/service	mapped	binary tests; common/media tests; message tests	Utility behavior statically compared; no additional gap found.
+acidify	internal/util/MediaSourceMetadata.kt	binary; common/media; message; protocol/service	mapped	binary tests; common/media tests; message tests	Utility behavior statically compared; no additional gap found.
+acidify	internal/util/ProtobufExt.kt	binary; common/media; message; protocol/service	mapped	binary tests; common/media tests; message tests	Utility behavior statically compared; no additional gap found.
+acidify	internal/util/Retry.kt	retry; ticket	mapped	retry tests; ticket tests	Partial policy overrides merge Kotlin defaults and have tests.
+acidify	internal/util/ServiceExt.kt	binary; common/media; message; protocol/service	mapped	binary tests; common/media tests; message tests	Utility behavior statically compared; no additional gap found.
+acidify	internal/util/StringExt.kt	web/group_notice.go	mapped	web/group_notice_profile_test.go	Six named entities and decimal/hex references, including nested JSON, are tested.
+acidify	logging/Logger.kt	logging; client	mapped	logging tests; client logger tests	Verbose opt-in, shortening, simple and NOP handlers are covered.
+acidify	logging/LogHandler.kt	logging; client	mapped	logging tests; client logger tests	Verbose opt-in, shortening, simple and NOP handlers are covered.
+acidify	logging/LogLevel.kt	logging; client	mapped	logging tests; client logger tests	Verbose opt-in, shortening, simple and NOP handlers are covered.
+acidify	logging/LogMessage.kt	logging; client	mapped	logging tests; client logger tests	Verbose opt-in, shortening, simple and NOP handlers are covered.
+acidify	logging/LogUtils.kt	logging; client	mapped	logging tests; client logger tests	Verbose opt-in, shortening, simple and NOP handlers are covered.
+acidify	logging/NopLogHandler.kt	logging; client	mapped	logging tests; client logger tests	Verbose opt-in, shortening, simple and NOP handlers are covered.
+acidify	logging/SimpleLogHandler.kt	logging; client	mapped	logging tests; client logger tests	Verbose opt-in, shortening, simple and NOP handlers are covered.
+acidify	LoginOps.kt	client/login; client/androidlogin	mapped	client/login tests; client/androidlogin login tests	PC/Android login, captcha/SMS, ticket commit and renewal.
+acidify	message/BotEssenceMessage.kt	message; client/messages.go; client/androidlogin/messages.go	mapped	message tests; client message tests	Acidify segment/build/parse behavior; not a substitute for SnowLuma rich-body coverage.
+acidify	message/BotEssenceMessageResult.kt	message; client/messages.go; client/androidlogin/messages.go	mapped	message tests; client message tests	Acidify segment/build/parse behavior; not a substitute for SnowLuma rich-body coverage.
+acidify	message/BotEssenceSegment.kt	message; client/messages.go; client/androidlogin/messages.go	mapped	message tests; client message tests	Acidify segment/build/parse behavior; not a substitute for SnowLuma rich-body coverage.
+acidify	message/BotForwardedMessage.kt	message; client/messages.go; client/androidlogin/messages.go	mapped	message tests; client message tests	Acidify segment/build/parse behavior; not a substitute for SnowLuma rich-body coverage.
+acidify	message/BotHistoryMessages.kt	message; client/messages.go; client/androidlogin/messages.go	mapped	message tests; client message tests	Acidify segment/build/parse behavior; not a substitute for SnowLuma rich-body coverage.
+acidify	message/BotIncomingMessage.kt	message; client/messages.go; client/androidlogin/messages.go	mapped	message tests; client message tests	Acidify segment/build/parse behavior; not a substitute for SnowLuma rich-body coverage.
+acidify	message/BotIncomingSegment.kt	message; client/messages.go; client/androidlogin/messages.go	mapped	message tests; client message tests	Acidify segment/build/parse behavior; not a substitute for SnowLuma rich-body coverage.
+acidify	message/BotOutgoingMessageBuilder.kt	message; client/messages.go; client/androidlogin/messages.go	mapped	message tests; client message tests	Acidify segment/build/parse behavior; not a substitute for SnowLuma rich-body coverage.
+acidify	message/BotOutgoingMessageResult.kt	message; client/messages.go; client/androidlogin/messages.go	mapped	message tests; client message tests	Acidify segment/build/parse behavior; not a substitute for SnowLuma rich-body coverage.
+acidify	message/BotOutgoingSegment.kt	message; client/messages.go; client/androidlogin/messages.go	mapped	message tests; client message tests	Acidify segment/build/parse behavior; not a substitute for SnowLuma rich-body coverage.
+acidify	message/ImageFormat.kt	message; client/messages.go; client/androidlogin/messages.go	mapped	message tests; client message tests	Acidify segment/build/parse behavior; not a substitute for SnowLuma rich-body coverage.
+acidify	message/ImageSubType.kt	message; client/messages.go; client/androidlogin/messages.go	mapped	message tests; client message tests	Acidify segment/build/parse behavior; not a substitute for SnowLuma rich-body coverage.
+acidify	message/internal/IncomingSegmentFactory.kt	message; client/messages.go; client/androidlogin/messages.go	mapped	message tests; client message tests	Acidify segment/build/parse behavior; not a substitute for SnowLuma rich-body coverage.
+acidify	message/internal/MessageBuildingContext.kt	message; client/messages.go; client/androidlogin/messages.go	mapped	message tests; client message tests	Acidify segment/build/parse behavior; not a substitute for SnowLuma rich-body coverage.
+acidify	message/internal/MessageParsingContext.kt	message; client/messages.go; client/androidlogin/messages.go	mapped	message tests; client message tests	Acidify segment/build/parse behavior; not a substitute for SnowLuma rich-body coverage.
+acidify	message/internal/MessageParsingExt.kt	message; client/messages.go; client/androidlogin/messages.go	mapped	message tests; client message tests	Acidify segment/build/parse behavior; not a substitute for SnowLuma rich-body coverage.
+acidify	message/MessageScene.kt	message; client/messages.go; client/androidlogin/messages.go	mapped	message tests; client message tests	Acidify segment/build/parse behavior; not a substitute for SnowLuma rich-body coverage.
+acidify	MessageOps.kt	client; client/androidlogin; web	mapped	client tests; client/androidlogin tests; web tests	Public wrappers and direct request behavior covered.
+acidify	struct/BotFaceDetail.kt	web/group_notice.go; protocol/service/system/face.go	mapped	web profile tests; protocol/service/system tests	Numeric GroupUIN and lower-camel exact JSON are covered.
+acidify	struct/BotFriendData.kt	protocol/service; message; web; client	mapped	protocol/service tests; message tests; web tests	Public models/conversions statically compared.
+acidify	struct/BotFriendRequest.kt	protocol/service; message; web; client	mapped	protocol/service tests; message tests; web tests	Public models/conversions statically compared.
+acidify	struct/BotGroupAnnouncement.kt	web/group_notice.go; protocol/service/system/face.go	mapped	web profile tests; protocol/service/system tests	Numeric GroupUIN and lower-camel exact JSON are covered.
+acidify	struct/BotGroupData.kt	protocol/service; message; web; client	mapped	protocol/service tests; message tests; web tests	Public models/conversions statically compared.
+acidify	struct/BotGroupFileEntry.kt	protocol/service; message; web; client	mapped	protocol/service tests; message tests; web tests	Public models/conversions statically compared.
+acidify	struct/BotGroupFileSystemList.kt	protocol/service; message; web; client	mapped	protocol/service tests; message tests; web tests	Public models/conversions statically compared.
+acidify	struct/BotGroupFolderEntry.kt	protocol/service; message; web; client	mapped	protocol/service tests; message tests; web tests	Public models/conversions statically compared.
+acidify	struct/BotGroupMemberData.kt	protocol/service; message; web; client	mapped	protocol/service tests; message tests; web tests	Public models/conversions statically compared.
+acidify	struct/BotGroupMessageReactionUser.kt	protocol/service; message; web; client	mapped	protocol/service tests; message tests; web tests	Public models/conversions statically compared.
+acidify	struct/BotGroupNotification.kt	protocol/service; message; web; client	mapped	protocol/service tests; message tests; web tests	Public models/conversions statically compared.
+acidify	struct/BotPinnedChats.kt	protocol/service; message; web; client	mapped	protocol/service tests; message tests; web tests	Public models/conversions statically compared.
+acidify	struct/BotUserInfo.kt	protocol/service; message; web; client	mapped	protocol/service tests; message tests; web tests	Public models/conversions statically compared.
+acidify	struct/GroupMemberRole.kt	protocol/service; message; web; client	mapped	protocol/service tests; message tests; web tests	Public models/conversions statically compared.
+acidify	struct/GroupMsgMask.kt	protocol/service; message; web; client	mapped	protocol/service tests; message tests; web tests	Public models/conversions statically compared.
+acidify	struct/internal/FriendRequestExt.kt	protocol/service; message; web; client	mapped	protocol/service tests; message tests; web tests	Public models/conversions statically compared.
+acidify	struct/internal/GroupNotificationExt.kt	protocol/service; message; web; client	mapped	protocol/service tests; message tests; web tests	Public models/conversions statically compared.
+acidify	struct/QRCodeState.kt	protocol/service; message; web; client	mapped	protocol/service tests; message tests; web tests	Public models/conversions statically compared.
+acidify	struct/RequestState.kt	protocol/service; message; web; client	mapped	protocol/service tests; message tests; web tests	Public models/conversions statically compared.
+acidify	struct/UserInfoGender.kt	protocol/service; message; web; client	mapped	protocol/service tests; message tests; web tests	Public models/conversions statically compared.
+acidify	SystemOps.kt	client; client/androidlogin; ticket	mapped	client tests; ticket tests; protocol/system tests	Checked identity, ticket helpers and lazy construct-login lifecycle are covered.
+snowluma-protocol	bridge-context.ts	snowluma/bridge; snowluma/identity; snowluma/extadapter	mapped	snowluma/bridge tests; snowluma/extadapter tests	Cache/generators and production ext adapter are tested; account wiring remains separate.
+snowluma-protocol	bridge-oidb.ts	protocol/ext/oidb.go	mapped	protocol/ext tests	Envelope command/subcommand/UIN form.
+snowluma-protocol	dataline/codec.ts	protocol/dataline	mapped	protocol/dataline/dataline_test.go	Codec, push conversion, virtual contacts and self-peer rewrite are tested; client pipeline wiring remains separate.
+snowluma-protocol	dataline/decode-push.ts	protocol/dataline	mapped	protocol/dataline/dataline_test.go	Codec, push conversion, virtual contacts and self-peer rewrite are tested; client pipeline wiring remains separate.
+snowluma-protocol	dataline/device-contacts.ts	protocol/dataline	mapped	protocol/dataline/dataline_test.go	Codec, push conversion, virtual contacts and self-peer rewrite are tested; client pipeline wiring remains separate.
+snowluma-protocol	element-builder.ts	protocol/snowelements	mapped	protocol/snowelements tests; protocol/snowelements/runtime_test.go	All 16 builders plus real Runtime image/voice/media/face binding and failure non-mutation are covered.
+snowluma-protocol	element-manifest.ts	protocol/snowelements	mapped	protocol/snowelements tests	Closed D/S/P/W manifest, recursive typed validation and policy errors are covered.
+snowluma-protocol	event-bus.ts	snowluma/eventbus	mapped	snowluma/eventbus tests	Typed/wildcard parallel handlers and error isolation are covered.
+snowluma-protocol	events.ts	protocol/snowpush	mapped	protocol/snowpush tests	SnowLuma common event metadata and all requested route models are covered.
+snowluma-protocol	format.ts	protocol/snowluma/format.go	mapped	protocol/snowluma/format_test.go	Message/reply/event formatting and roster fallbacks are covered.
+snowluma-protocol	group-invite-tracker.ts	protocol/snowluma/group_invite_tracker.go	mapped	protocol/snowluma/group_invite_tracker_test.go	Three-second pairing, 1024 bound and approval sequence are covered; account wiring remains separate.
+snowluma-protocol	group-member-card.ts	protocol/snowpush	mapped	protocol/snowpush tests	memberCardType fallback, sender card/name and derived change events are covered.
+snowluma-protocol	highway/download-settings.ts	highway; protocol/media/snowluma; crypto/hash	mapped	highway tests; protocol/media/snowluma tests; crypto/hash tests	Strict transport and standalone media/source/stage/waveform behavior are covered; application wiring remains separate.
+snowluma-protocol	highway/ffmpeg-addon.ts	highway; protocol/media/snowluma; crypto/hash	mapped	highway tests; protocol/media/snowluma tests; crypto/hash tests; docs/ntsilk-acceptance.md	Process adapter, SILK helpers, cleanup and failure paths are covered; real Windows NT SILK conversion, decoded duration and cleanup passed with pinned tools.
+snowluma-protocol	highway/hash-file.ts	highway; protocol/media/snowluma; crypto/hash	mapped	highway tests; protocol/media/snowluma tests; crypto/hash tests	Strict transport and standalone media/source/stage/waveform behavior are covered; application wiring remains separate.
+snowluma-protocol	highway/highway-client.ts	highway; protocol/media/snowluma; crypto/hash	mapped	highway tests; protocol/media/snowluma tests; crypto/hash tests	Strict transport and standalone media/source/stage/waveform behavior are covered; application wiring remains separate.
+snowluma-protocol	highway/image-upload.ts	highway; protocol/media/snowluma; crypto/hash	mapped	highway tests; protocol/media/snowluma tests; crypto/hash tests	Strict transport and standalone media/source/stage/waveform behavior are covered; application wiring remains separate.
+snowluma-protocol	highway/pipeline.ts	highway; protocol/media/snowluma; crypto/hash	mapped	highway tests; protocol/media/snowluma tests; crypto/hash tests	Strict transport and standalone media/source/stage/waveform behavior are covered; application wiring remains separate.
+snowluma-protocol	highway/ptt-upload.ts	highway; protocol/media/snowluma; crypto/hash	mapped	highway tests; protocol/media/snowluma tests; crypto/hash tests	Strict transport and standalone media/source/stage/waveform behavior are covered; application wiring remains separate.
+snowluma-protocol	highway/ptt-waveform.ts	highway; protocol/media/snowluma; crypto/hash	mapped	highway tests; protocol/media/snowluma tests; crypto/hash tests	Strict transport and standalone media/source/stage/waveform behavior are covered; application wiring remains separate.
+snowluma-protocol	highway/sha1-stream.ts	highway; protocol/media/snowluma; crypto/hash	mapped	highway tests; protocol/media/snowluma tests; crypto/hash tests	Strict transport and standalone media/source/stage/waveform behavior are covered; application wiring remains separate.
+snowluma-protocol	highway/stage.ts	highway; protocol/media/snowluma; crypto/hash	mapped	highway tests; protocol/media/snowluma tests; crypto/hash tests	Strict transport and standalone media/source/stage/waveform behavior are covered; application wiring remains separate.
+snowluma-protocol	highway/upload-nodes.ts	highway; protocol/media/snowluma; crypto/hash	mapped	highway tests; protocol/media/snowluma tests; crypto/hash tests	Strict transport and standalone media/source/stage/waveform behavior are covered; application wiring remains separate.
+snowluma-protocol	highway/upload-settings.ts	highway; protocol/media/snowluma; crypto/hash	mapped	highway tests; protocol/media/snowluma tests; crypto/hash tests	Strict transport and standalone media/source/stage/waveform behavior are covered; application wiring remains separate.
+snowluma-protocol	highway/utils.ts	highway; protocol/media/snowluma; crypto/hash	mapped	highway tests; protocol/media/snowluma tests; crypto/hash tests	Strict transport and standalone media/source/stage/waveform behavior are covered; application wiring remains separate.
+snowluma-protocol	highway/video-upload.ts	highway; protocol/media/snowluma; crypto/hash	mapped	highway tests; protocol/media/snowluma tests; crypto/hash tests	Strict transport and standalone media/source/stage/waveform behavior are covered; application wiring remains separate.
+snowluma-protocol	identity-service.ts	snowluma/identity	mapped	snowluma/identity tests	Normalization, stale removal, fallback, persistence and bounded close-drain are covered.
+snowluma-protocol	kick-nt.ts	protocol/snowpush	mapped	protocol/snowpush tests	Independent bot_offline time/selfUin/tag/message mapping is covered.
+snowluma-protocol	msg-push/blank-filter.ts	protocol/msgpush	mapped	protocol/msgpush tests	Control/receipt filtering, blank survival and 1024 composite dedup are covered; pipeline wiring remains separate.
+snowluma-protocol	msg-push/client-message-receipt.ts	protocol/snowpush	mapped	protocol/snowpush tests	Independent decoder/history/receipt/registry behavior and generated-schema fixtures are covered.
+snowluma-protocol	msg-push/context.ts	protocol/snowpush	mapped	protocol/snowpush tests	Independent decoder/history/receipt/registry behavior and generated-schema fixtures are covered.
+snowluma-protocol	msg-push/decoders/event-0x210.ts	protocol/snowpush	mapped	protocol/snowpush tests	Independent decoder/history/receipt/registry behavior and generated-schema fixtures are covered.
+snowluma-protocol	msg-push/decoders/event-0x2dc.ts	protocol/snowpush	mapped	protocol/snowpush tests	Independent decoder/history/receipt/registry behavior and generated-schema fixtures are covered.
+snowluma-protocol	msg-push/decoders/friend-message.ts	protocol/snowpush	mapped	protocol/snowpush tests	Independent decoder/history/receipt/registry behavior and generated-schema fixtures are covered.
+snowluma-protocol	msg-push/decoders/group-admin.ts	protocol/snowpush	mapped	protocol/snowpush tests	Independent decoder/history/receipt/registry behavior and generated-schema fixtures are covered.
+snowluma-protocol	msg-push/decoders/group-join-request.ts	protocol/snowpush	mapped	protocol/snowpush tests	Independent decoder/history/receipt/registry behavior and generated-schema fixtures are covered.
+snowluma-protocol	msg-push/decoders/group-member-change.ts	protocol/snowpush	mapped	protocol/snowpush tests	Independent decoder/history/receipt/registry behavior and generated-schema fixtures are covered.
+snowluma-protocol	msg-push/decoders/group-message.ts	protocol/snowpush	mapped	protocol/snowpush tests	Independent decoder/history/receipt/registry behavior and generated-schema fixtures are covered.
+snowluma-protocol	msg-push/decoders/temp-message.ts	protocol/snowpush	mapped	protocol/snowpush tests	Independent decoder/history/receipt/registry behavior and generated-schema fixtures are covered.
+snowluma-protocol	msg-push/enums.ts	protocol/snowpush	mapped	protocol/snowpush tests	Independent decoder/history/receipt/registry behavior and generated-schema fixtures are covered.
+snowluma-protocol	msg-push/fetch-c2c-history.ts	protocol/snowpush	mapped	protocol/snowpush tests	Independent decoder/history/receipt/registry behavior and generated-schema fixtures are covered.
+snowluma-protocol	msg-push/fetch-group-history.ts	protocol/snowpush	mapped	protocol/snowpush tests	Independent decoder/history/receipt/registry behavior and generated-schema fixtures are covered.
+snowluma-protocol	msg-push/helpers.ts	protocol/snowpush	mapped	protocol/snowpush tests	Independent decoder/history/receipt/registry behavior and generated-schema fixtures are covered.
+snowluma-protocol	msg-push/index.ts	snowluma/pipeline; protocol/snowpush	mapped	snowluma/pipeline integration tests; protocol/snowpush tests	Raw MsgPush uses native dedup/dataline/survival order and dispatches through account-scoped effects.
+snowluma-protocol	msg-push/packet-response.ts	protocol/snowpush	mapped	protocol/snowpush tests	Independent decoder/history/receipt/registry behavior and generated-schema fixtures are covered.
+snowluma-protocol	msg-push/registry.ts	protocol/snowpush	mapped	protocol/snowpush tests	Independent decoder/history/receipt/registry behavior and generated-schema fixtures are covered.
+snowluma-protocol	msg-push/rich-body-decoder.ts	message/snowluma	mapped	message/snowluma tests; message/snowluma/testdata	All SnowLuma output element types, XML, nested payloads and decompression budgets are covered.
+snowluma-protocol	msg-push/sysmsg-dedup.ts	protocol/msgpush	mapped	protocol/msgpush tests	Control/receipt filtering, blank survival and 1024 composite dedup are covered; pipeline wiring remains separate.
+snowluma-protocol	msg-push/xml-card.ts	message/snowluma	mapped	message/snowluma tests; message/snowluma/testdata	All SnowLuma output element types, XML, nested payloads and decompression budgets are covered.
+snowluma-protocol	oidb-service.ts	protocol/ext/oidb.go; protocol/ext/service.go	mapped	protocol/ext tests	Dynamic command, accepted codes, build/parse/invoke.
+snowluma-protocol	oidb-services/contacts/fetch-download-rkeys.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/contacts/fetch-friend-list-page.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/contacts/fetch-group-detail.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/contacts/fetch-group-list.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/contacts/fetch-group-member-list-page.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/contacts/fetch-group-requests.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	Defines two callable services; both registered and tested.
+snowluma-protocol	oidb-services/contacts/fetch-robot-uin-ranges.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/contacts/fetch-user-profile-by-uid.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/contacts/fetch-user-profile.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/contacts/get-buddy-recommend-ark.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/contacts/get-group-recommend-ark.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/contacts/get-group-share-link.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/contacts/public-profile.ts	protocol/ext (shared helpers)	excluded	protocol/ext tests	Helper-only file; correctly not registered as a callable service.
+snowluma-protocol	oidb-services/contacts/send-tuwen-ark.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/contacts/set-friend-category.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/custom-face/add-custom-face.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/custom-face/delete-custom-face.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/custom-face/fetch-custom-face-detail.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/custom-face/fetch-custom-face-list.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/custom-face/modify-custom-face.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/custom-face/move-custom-face.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/custom-face/order-custom-face.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/custom-face/shared.ts	protocol/ext (shared helpers)	excluded	protocol/ext tests	Helper-only file; correctly not registered as a callable service.
+snowluma-protocol	oidb-services/extras/fetch-ai-voice-list.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/extras/fetch-ai-voice.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/extras/get-group-todo-list.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/extras/get-stranger-status.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/extras/group-todo.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/flash-transfer/apply-fileset.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/flash-transfer/apply-upload.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/flash-transfer/commit-file.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/flash-transfer/complete-fileset.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/flash-transfer/delete-file.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/flash-transfer/get-download-url.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/flash-transfer/get-fileset-detail.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/flash-transfer/get-flash-download.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/flash-transfer/list-filesets.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/flash-transfer/prepare-upload.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/flash-transfer/rename-file.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/flash-transfer/send-flash.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/flash-transfer/set-status.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/friend/approve-doubt-buddy-req.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/friend/clear-friend-remark.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/friend/delete-friend.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/friend/get-doubt-buddy-req.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/friend/handle-friend-request.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/friend/reject-doubt-buddy-req.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/friend/set-friend-remark.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/group-admin/add-group-category-tag.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/group-admin/delete-group-category-tag.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/group-admin/get-admin-permissions.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/group-admin/get-admin-receive-verify.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/group-admin/get-at-all-remain.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/group-admin/get-group-category-tags.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/group-admin/get-group-ext-info.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/group-admin/kick-member.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/group-admin/kick-members.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/group-admin/leave-group.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/group-admin/modify-group-ext-info.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/group-admin/mute-all.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/group-admin/mute-member.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/group-admin/set-add-option.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/group-admin/set-add-request.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/group-admin/set-admin-permissions.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/group-admin/set-admin-receive-verify.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/group-admin/set-admin.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/group-admin/set-group-name.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/group-admin/set-group-remark.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/group-admin/set-member-card.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/group-admin/set-member-invite-policy.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/group-admin/set-member-permission.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/group-admin/set-new-member-history-visibility.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/group-admin/set-search.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/group-admin/set-special-title.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/group-file/create-group-folder.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/group-file/delete-group-file.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/group-file/delete-group-folder.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/group-file/finalize-offline-file.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/group-file/get-group-file-count.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/group-file/get-group-file-space.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/group-file/get-group-file-url.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/group-file/get-group-ptt-url.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/group-file/get-group-video-url.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/group-file/get-private-file-url.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/group-file/get-private-ptt-url.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/group-file/get-private-video-url.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/group-file/list-group-files-page.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/group-file/move-group-file.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/group-file/ntv2-download.ts	protocol/ext (shared helpers)	excluded	protocol/ext tests	Helper-only file; correctly not registered as a callable service.
+snowluma-protocol	oidb-services/group-file/publish-group-file.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/group-file/rename-group-file.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/group-file/rename-group-folder.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/group-file/trans-group-file.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/group-file/upload-group-file-request.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/group-file/upload-private-file-request.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/highway/ntv2-upload-request.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/interaction/send-like.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/interaction/send-poke.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/interaction/set-essence.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/misc/click-inline-keyboard-button.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/misc/image-ocr.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/misc/request-decrypt-key.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/misc/send-group-sign.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/misc/translate-en-to-zh.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/profile/get-like.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/profile/get-unidirectional-friend-list.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/profile/set-input-status.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/profile/set-profile.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/profile/set-self-long-nick.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/reaction/fetch-reaction-summary.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/reaction/get-emoji-likes.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/reaction/set-reaction.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/shared.ts	protocol/ext (shared helpers)	excluded	protocol/ext tests	Helper-only file; correctly not registered as a callable service.
+snowluma-protocol	oidb-services/sys-faces/fetch-sys-face.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/sys-faces/fetch-sys-faces.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/web/force-fetch-client-key.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	oidb-services/web/get-pskey.ts	protocol/ext	mapped	protocol/ext contract tests; protocol/ext/services_test.go	114 callable services have invocation tests.
+snowluma-protocol	packet-pipeline.ts	snowluma/pipeline	mapped	snowluma/pipeline integration/effects/invites/roster tests	Raw packets flow through dedup/dataline/rich routes, identity effects, invite winners, roster refresh and eventbus.
+snowluma-protocol	qq-info.ts	protocol/snowluma/qq_info.go; protocol/snowpush	mapped	protocol/snowluma/qq_info_test.go; protocol/snowpush tests	Canonical/legacy invitation flags and independent routes are covered.
+snowluma-protocol	self-uid.ts	protocol/ext/context.go	mapped	protocol/ext context tests	Cached self UID with UIN resolution.
+snowluma-protocol	services/qidian/fetch-corp-info.ts	protocol/snowluma/services/qidian	mapped	protocol/snowluma/services/qidian tests	Real SsoCorpInfo request and best-effort seven-field/null mapping are covered.
+snowluma-protocol	sys-face-storage.ts	protocol/snowluma/sys_face_storage.go	mapped	protocol/snowluma/sys_face_storage_test.go	Atomic JSON replacement, missing files and cleanup errors are covered.
+snowluma-protocol	sys-face-store.ts	protocol/snowluma/sys_face_store.go; protocol/ext/sys_faces.go	mapped	protocol/snowluma/sys_face_store_test.go; protocol/ext tests	Indexed/persistent catalog, refresh coordination, search and FaceWire classification are covered.
+snowluma-protocol	web/collection.ts	web; ticket	mapped	web tests; ticket tests	Standalone Web behavior; verbose SnowLuma log text is intentionally not reproduced verbatim.
+snowluma-protocol	web/friend-dress.ts	web; ticket	mapped	web tests; ticket tests	Standalone Web behavior; verbose SnowLuma log text is intentionally not reproduced verbatim.
+snowluma-protocol	web/group-album.ts	web; ticket	mapped	web tests; ticket tests	Standalone Web behavior; verbose SnowLuma log text is intentionally not reproduced verbatim.
+snowluma-protocol	web/group-essence.ts	web; ticket	mapped	web tests; ticket tests	Standalone Web behavior; verbose SnowLuma log text is intentionally not reproduced verbatim.
+snowluma-protocol	web/group-honor.ts	web; ticket	mapped	web tests; ticket tests	Standalone Web behavior; verbose SnowLuma log text is intentionally not reproduced verbatim.
+snowluma-protocol	web/group-notice.ts	web; ticket	mapped	web tests; ticket tests	Standalone Web behavior; verbose SnowLuma log text is intentionally not reproduced verbatim.
+snowluma-protocol	web/group-signin.ts	web; ticket	mapped	web tests; ticket tests	Standalone Web behavior; verbose SnowLuma log text is intentionally not reproduced verbatim.
+snowluma-protocol	web/qzone-feed-content.ts	web; ticket	mapped	web tests; ticket tests	Standalone Web behavior; verbose SnowLuma log text is intentionally not reproduced verbatim.
+snowluma-protocol	web/qzone-feed-cursor.ts	web; ticket	mapped	web tests; ticket tests	Standalone Web behavior; verbose SnowLuma log text is intentionally not reproduced verbatim.
+snowluma-protocol	web/qzone-public.ts	web; ticket	mapped	web tests; ticket tests	Standalone Web behavior; verbose SnowLuma log text is intentionally not reproduced verbatim.
+snowluma-protocol	web/qzone.ts	web; ticket	mapped	web tests; ticket tests	Standalone Web behavior; verbose SnowLuma log text is intentionally not reproduced verbatim.
+snowluma-protocol	web/request-util.ts	web; ticket	mapped	web tests; ticket tests	Standalone Web behavior; verbose SnowLuma log text is intentionally not reproduced verbatim.
+snowluma-proto-defs	action.ts	protocol/schemas/proton	mapped	docs/schema-inventory.json; protocol/schemas/proton tests	Generated Proton schema; 30 files / 739 interfaces / 2804 fields.
+snowluma-proto-defs	collection.ts	protocol/schemas/proton	mapped	docs/schema-inventory.json; protocol/schemas/proton tests	Generated Proton schema; 30 files / 739 interfaces / 2804 fields.
+snowluma-proto-defs	dataline.ts	protocol/schemas/proton	mapped	docs/schema-inventory.json; protocol/schemas/proton tests	Generated Proton schema; 30 files / 739 interfaces / 2804 fields.
+snowluma-proto-defs	element.ts	protocol/schemas/proton	mapped	docs/schema-inventory.json; protocol/schemas/proton tests	Generated Proton schema; 30 files / 739 interfaces / 2804 fields.
+snowluma-proto-defs	get-c2c-msg.ts	protocol/schemas/proton	mapped	docs/schema-inventory.json; protocol/schemas/proton tests	Generated Proton schema; 30 files / 739 interfaces / 2804 fields.
+snowluma-proto-defs	get-group-msg.ts	protocol/schemas/proton	mapped	docs/schema-inventory.json; protocol/schemas/proton tests	Generated Proton schema; 30 files / 739 interfaces / 2804 fields.
+snowluma-proto-defs	highway.ts	protocol/schemas/proton	mapped	docs/schema-inventory.json; protocol/schemas/proton tests	Generated Proton schema; 30 files / 739 interfaces / 2804 fields.
+snowluma-proto-defs	index.ts	protocol/schemas/proton	mapped	docs/schema-inventory.json; protocol/schemas/proton tests	Generated Proton schema; 30 files / 739 interfaces / 2804 fields.
+snowluma-proto-defs	longmsg.ts	protocol/schemas/proton	mapped	docs/schema-inventory.json; protocol/schemas/proton tests	Generated Proton schema; 30 files / 739 interfaces / 2804 fields.
+snowluma-proto-defs	message.ts	protocol/schemas/proton	mapped	docs/schema-inventory.json; protocol/schemas/proton tests	Generated Proton schema; 30 files / 739 interfaces / 2804 fields.
+snowluma-proto-defs	notify.ts	protocol/schemas/proton	mapped	docs/schema-inventory.json; protocol/schemas/proton tests	Generated Proton schema; 30 files / 739 interfaces / 2804 fields.
+snowluma-proto-defs	oidb-action.ts	protocol/schemas/proton	mapped	docs/schema-inventory.json; protocol/schemas/proton tests	Generated Proton schema; 30 files / 739 interfaces / 2804 fields.
+snowluma-proto-defs	oidb-actions/base.ts	protocol/schemas/proton	mapped	docs/schema-inventory.json; protocol/schemas/proton tests	Generated Proton schema; 30 files / 739 interfaces / 2804 fields.
+snowluma-proto-defs	oidb-actions/contact-ark.ts	protocol/schemas/proton	mapped	docs/schema-inventory.json; protocol/schemas/proton tests	Generated Proton schema; 30 files / 739 interfaces / 2804 fields.
+snowluma-proto-defs	oidb-actions/doubt-buddy.ts	protocol/schemas/proton	mapped	docs/schema-inventory.json; protocol/schemas/proton tests	Generated Proton schema; 30 files / 739 interfaces / 2804 fields.
+snowluma-proto-defs	oidb-actions/flash-transfer.ts	protocol/schemas/proton	mapped	docs/schema-inventory.json; protocol/schemas/proton tests	Generated Proton schema; 30 files / 739 interfaces / 2804 fields.
+snowluma-proto-defs	oidb-actions/group-admin-permissions.ts	protocol/schemas/proton	mapped	docs/schema-inventory.json; protocol/schemas/proton tests	Generated Proton schema; 30 files / 739 interfaces / 2804 fields.
+snowluma-proto-defs	oidb-actions/group-album.ts	protocol/schemas/proton	mapped	docs/schema-inventory.json; protocol/schemas/proton tests	Generated Proton schema; 30 files / 739 interfaces / 2804 fields.
+snowluma-proto-defs	oidb-actions/group-category-tag.ts	protocol/schemas/proton	mapped	docs/schema-inventory.json; protocol/schemas/proton tests	Generated Proton schema; 30 files / 739 interfaces / 2804 fields.
+snowluma-proto-defs	oidb-actions/group-ext.ts	protocol/schemas/proton	mapped	docs/schema-inventory.json; protocol/schemas/proton tests	Generated Proton schema; 30 files / 739 interfaces / 2804 fields.
+snowluma-proto-defs	oidb-actions/group-file.ts	protocol/schemas/proton	mapped	docs/schema-inventory.json; protocol/schemas/proton tests	Generated Proton schema; 30 files / 739 interfaces / 2804 fields.
+snowluma-proto-defs	oidb-actions/group-share-link.ts	protocol/schemas/proton	mapped	docs/schema-inventory.json; protocol/schemas/proton tests	Generated Proton schema; 30 files / 739 interfaces / 2804 fields.
+snowluma-proto-defs	oidb-actions/index.ts	protocol/schemas/proton	mapped	docs/schema-inventory.json; protocol/schemas/proton tests	Generated Proton schema; 30 files / 739 interfaces / 2804 fields.
+snowluma-proto-defs	oidb-actions/media.ts	protocol/schemas/proton	mapped	docs/schema-inventory.json; protocol/schemas/proton tests	Generated Proton schema; 30 files / 739 interfaces / 2804 fields.
+snowluma-proto-defs	oidb-actions/ocr.ts	protocol/schemas/proton	mapped	docs/schema-inventory.json; protocol/schemas/proton tests	Generated Proton schema; 30 files / 739 interfaces / 2804 fields.
+snowluma-proto-defs	oidb-actions/sys-faces.ts	protocol/schemas/proton	mapped	docs/schema-inventory.json; protocol/schemas/proton tests	Generated Proton schema; 30 files / 739 interfaces / 2804 fields.
+snowluma-proto-defs	oidb.ts	protocol/schemas/proton	mapped	docs/schema-inventory.json; protocol/schemas/proton tests	Generated Proton schema; 30 files / 739 interfaces / 2804 fields.
+snowluma-proto-defs	ptt-trans.ts	protocol/schemas/proton	mapped	docs/schema-inventory.json; protocol/schemas/proton tests	Generated Proton schema; 30 files / 739 interfaces / 2804 fields.
+snowluma-proto-defs	qidian-corp.ts	protocol/schemas/proton	mapped	docs/schema-inventory.json; protocol/schemas/proton tests	Generated Proton schema; 30 files / 739 interfaces / 2804 fields.
+snowluma-proto-defs	qzone.ts	protocol/schemas/proton	mapped	docs/schema-inventory.json; protocol/schemas/proton tests	Generated Proton schema; 30 files / 739 interfaces / 2804 fields.

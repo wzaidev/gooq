@@ -1,0 +1,37 @@
+name: Bug report
+description: Report a reproducible non-security bug
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Do not include tokens, session files, private messages or vulnerabilities. Report security issues privately via SECURITY.md.
+  - type: input
+    id: version
+    attributes:
+      label: gooq version or commit
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options: [PC, Android, Signer, Documentation / build]
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction steps
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
+  - type: input
+    id: tests
+    attributes:
+      label: Relevant test output
+      description: Redact secrets and account identifiers.
