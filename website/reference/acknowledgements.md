@@ -37,6 +37,13 @@ gooq 以及 GOOQ 签名服务器标准 1.0 建立在一批开源项目和社区�
 
 - 本地验收与哈希核对阶段使用了社区打包的官方 Linux QQ RPM 发行物来复现 `3.2.35-54395` profile。验证记录见仓库 `docs/local-signer-acceptance.md`。
 
+## 其他签名实现参考
+
+### ntqq-sign-server（Micuks）
+
+- **贡献**：自托管 native 签名服务器实现；作为调用层签名性能、原生命名调用串行化与兼容 HTTP 接口的参考。其旧版 32 字节 hybrid/pure-cipher 缓存经过评估后未采用；评估记录见仓库 `docs/ntqq-sign-server-evaluation.md`。
+- **许可**：AGPL-3.0。
+
 ## 工具与生态
 
 - **Go 标准库与工具链**：实现与测试仅依赖 Go 标准库（Linux native shim 使用 cgo）。
