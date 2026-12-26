@@ -20,13 +20,32 @@ cd website && npm ci && npm run docs:build
 
 Native module binaries, session JSON, signer tokens and `.exe` artifacts must never be committed.
 
+## Commit messages (Gitmoji)
+
+All commits and PR titles MUST start with a Gitmoji emoji followed by a conventional type prefix:
+
+```text
+<gitmoji> <type>(optional-scope): <summary>
+```
+
+Examples:
+
+- `✨ feat(signer): add GOOQ Signer Protocol 1.0 interface`
+- `🐛 fix(protocol): handle empty collection page`
+- `📝 docs: expand signer standard guides`
+- `👷 ci: enforce gitmoji and release commit notes`
+- `🔒 security(signer): reject ambiguous worker replay`
+- `✅ test: cover request id echo failures`
+
+Allowed types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`. The `Commit Message` workflow enforces this for commit subjects and PR titles on PRs and pushes to `main`; the `Release` workflow automatically lists the commits since the previous tag in the release notes.
+
 ## Pull requests
 
 1. Keep changes focused and explain compatibility impact.
 2. Add/adjust tests for behavior changes; security and failure paths require negative tests.
 3. Update docs and `CHANGELOG.md` for user-visible changes.
 4. Preserve upstream notices and AGPL-3.0-only licensing.
-5. Sign-off commits (`git commit -s`) if you can.
+5. Use Gitmoji commit messages (see above) and sign-off commits (`git commit -s`) if you can.
 
 ## Signer/profile changes
 
