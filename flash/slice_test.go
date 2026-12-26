@@ -116,8 +116,11 @@ func TestUploadRejectsChangedSecondPassBeforeNetwork(t *testing.T) {
 	source := &countingSource{data: data, secondData: changed}
 	var requests atomic.Int32
 	success := testMarshal(t, schemas.OidbActionsFlashTransferFlashSliceUploadRespSchema, wire.Message{"status": "success"})
-	server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, _ *http.Request) {
+	server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
 		requests.Add(1)
+		// Drain the slice request before replying; otherwise net/http may close
+		// the connection while the client is still writing a large body.
+		_, _ = io.Copy(io.Discard, request.Body)
 		_, _ = writer.Write(success)
 	}))
 	defer server.Close()
