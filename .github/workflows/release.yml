@@ -1,0 +1,139 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Verify release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Format check
+        run: test -z "$(gofmt -l .)"
+      - name: Test
+        run: go test -count=1 ./...
+      - name: Race test
+        run: go test -race -count=1 ./...
+      - name: Vet
+        run: go vet ./...
+
+  build:
+    name: Build ${{ matrix.goos }}-${{ matrix.goarch }}
+    needs: verify
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - goos: linux
+            goarch: amd64
+            cgo: 1
+          - goos: linux
+            goarch: arm64
+            cgo: 0
+          - goos: windows
+            goarch: amd64
+            cgo: 0
+          - goos: windows
+            goarch: arm64
+            cgo: 0
+          - goos: darwin
+            goarch: amd64
+            cgo: 0
+          - goos: darwin
+            goarch: arm64
+            cgo: 0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Build and package
+        shell: bash
+        env:
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+          NATIVE_CGO: ${{ matrix.cgo }}
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          NAME="gooq-${TAG}-${GOOS}-${GOARCH}"
+          DIR="dist/${NAME}"
+          mkdir -p "${DIR}"
+          EXT=""
+          if [ "${GOOS}" = "windows" ]; then
+            EXT=".exe"
+          fi
+          for cmd in gooq gooq-android gooq-acceptance; do
+            CGO_ENABLED=0 GOOS="${GOOS}" GOARCH="${GOARCH}" \
+              go build -trimpath -ldflags="-s -w" -o "${DIR}/${cmd}${EXT}" "./cmd/${cmd}"
+          done
+          if [ "${NATIVE_CGO}" = "1" ]; then
+            # Linux amd64 keeps the cgo native signer backend available.
+            CGO_ENABLED=1 GOOS="${GOOS}" GOARCH="${GOARCH}" \
+              go build -trimpath -ldflags="-s -w" -o "${DIR}/gooq-signer${EXT}" ./cmd/gooq-signer
+          else
+            # Other targets build the fail-closed stub/HTTP signer surface.
+            CGO_ENABLED=0 GOOS="${GOOS}" GOARCH="${GOARCH}" \
+              go build -trimpath -ldflags="-s -w" -o "${DIR}/gooq-signer${EXT}" ./cmd/gooq-signer
+          fi
+          cd dist
+          if [ "${GOOS}" = "windows" ]; then
+            zip -qr "${NAME}.zip" "${NAME}"
+            sha256sum "${NAME}.zip" > "${NAME}.zip.sha256"
+          else
+            tar -czf "${NAME}.tar.gz" "${NAME}"
+            sha256sum "${NAME}.tar.gz" > "${NAME}.tar.gz.sha256"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gooq-${{ matrix.goos }}-${{ matrix.goarch }}
+          path: dist/gooq-*-${{ matrix.goos }}-${{ matrix.goarch }}.*
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          ls -la release-assets
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" release-assets/* --clobber
+          else
+            case "${TAG}" in
+              *-*)
+                gh release create "${TAG}" release-assets/* --title "${TAG}" --generate-notes --prerelease
+                ;;
+              *)
+                gh release create "${TAG}" release-assets/* --title "${TAG}" --generate-notes
+                ;;
+            esac
+          fi
