@@ -12,4 +12,4 @@ gooq is distributed under **AGPL-3.0-only** (see `LICENSE`).
 
 `MITNC-1.1` (https://github.com/the-shop/mitnc) is a source-available license with AI-exclusion conditions. Its `NC` means **No Capture**, not non-commercial, and the upstream README states it is incompatible with GPL/AGPL. It is therefore **not applied** as a license to gooq. No blanket non-commercial restriction is added on top of the AGPL/GPL upstream terms. The separate, non-binding maintainer request concerning excluded AI laboratories is recorded in `AI-USE-NOTICE.md`; it is not an additional license condition.
 
-This notice is not legal advice. Redistributors must preserve upstream copyright and license notices.
+This notice is not legal advice. Redistributors must preserve upstream copyright and license notices. Project acknowledgements and contribution summaries are in [`ACKNOWLEDGEMENTS.md`](ACKNOWLEDGEMENTS.md); they do not alter these license terms.

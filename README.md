@@ -43,13 +43,15 @@ go run ./cmd/gooq-signer -directory /path/to/module -version 3.2.35-54395 -token
 go run ./cmd/gooq-acceptance -plan plan.json
 ```
 
-`gooq` 默认使用新的 `gooq-v1` 签名接口；`gooq-signer` 支持 pinned profiles `3.2.19-39038`、`3.2.35-54395`、`3.2.36-55123`，推荐 `--worker-isolation`。
+`gooq` 默认使用新的 `gooq-v1` 签名接口；`gooq-signer` 只有 native 后端，支持 pinned profiles `3.2.19-39038`、`3.2.35-54395`、`3.2.36-55123`，推荐 `--worker-isolation`。pure/bare-loader 签名已移除。
 
 ## 文档
 
 - 文档站：https://wzaidev.github.io/gooq/
-- 签名接口格式 1.0：[`spec/signer/gooq-signer-interface-v1.md`](spec/signer/gooq-signer-interface-v1.md)
-- 签名协议 1.0：[`spec/signer/gooq-signer-protocol-v1.md`](spec/signer/gooq-signer-protocol-v1.md)
+- GOOQ Signer 标准 1.0（接口格式 + 协议，两份配套规范）：[`spec/signer/README.md`](spec/signer/README.md)
+- 接口格式 1.0：[`spec/signer/gooq-signer-interface-v1.md`](spec/signer/gooq-signer-interface-v1.md)
+- 协议 1.0：[`spec/signer/gooq-signer-protocol-v1.md`](spec/signer/gooq-signer-protocol-v1.md)
+- 致谢：[`ACKNOWLEDGEMENTS.md`](ACKNOWLEDGEMENTS.md) / [`NOTICE.md`](NOTICE.md)
 - 源码文档：[`docs/`](docs/)、[`website/`](website/)
 
 ## 开发

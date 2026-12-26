@@ -20,9 +20,8 @@ go run ./cmd/gooq \
 | `gooq-v1` | 新 GOOQ Signer 接口格式/协议 1.0，调用 `/gooq/v1/health` 与 `/gooq/v1/sign`（默认、推荐） |
 | `compat-v2` | 旧版 V2 兼容 adapter |
 | `legacy` | 旧版兼容 adapter，已弃用 |
-| `pure` | 实验性 embedded bare-loader，仅 Linux 指定环境，真实 Session 会被拒绝 |
 
-使用 `gooq-v1` 时必须提供非空 Bearer token。
+使用 `gooq-v1` 时必须提供非空 Bearer token；`pure` 签名已移除并会被拒绝。
 
 ## `gooq-android`
 
@@ -55,7 +54,7 @@ go run ./cmd/gooq-signer \
 | `POST /api/sign/sec-sign` | 旧版 V2 兼容 |
 | `POST /` | 旧版 legacy 兼容（已弃用） |
 
-`--worker-isolation` 是 native 的隔离 worker 模式；`pure` 是显式研究范围。详细字段与行为见[接口格式](../reference/signer-interface.md)和[协议](../reference/signer-protocol.md)。
+服务端只有 native 后端；`--worker-isolation` 是 native 的隔离 worker 模式（推荐生产）。详细字段与行为见[标准总览](../reference/signer-standard.md)、[接口格式](../reference/signer-interface.md)和[协议](../reference/signer-protocol.md)；相关项目见[致谢](../reference/acknowledgements.md)。
 
 ## `gooq-acceptance`
 

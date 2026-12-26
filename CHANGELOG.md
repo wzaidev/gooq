@@ -9,14 +9,17 @@
 - Pinned native profile `3.2.36-55123` for official `wrapper.node`.
 - GOOQ Signer Protocol 1.0 specification in `spec/signer/`.
 - VitePress documentation site and GitHub Pages workflow.
-- GOOQ Signer Interface Format 1.0 (`/gooq/v1/health`, `/gooq/v1/sign`) and GOOQ Signer Protocol 1.0 semantics (lifecycle, delivery/retry classification, worker generations, conformance), with `GooqSignerProvider` and `cmd/gooq -sign-format gooq-v1`.
+- GOOQ Signer Standard 1.0: detailed Interface Format 1.0 (`/gooq/v1/health`, `/gooq/v1/sign`) and Protocol 1.0 (lifecycle, delivery/retry classification, worker generations, conformance), with `GooqSignerProvider` and `cmd/gooq -sign-format gooq-v1`.
+- Detailed signer documentation pages (standard overview, interface format, protocol, acknowledgements) and `ACKNOWLEDGEMENTS.md`.
+- Fixed v1 post-send worker ambiguity classification: `WorkerAmbiguousError` wrapping cancellation/timeout now always maps to `500 SIGNER_OUTCOME_UNKNOWN` (`delivery:"unknown"`), never pre-send `408`.
 - CI workflow, contributing, security, conduct, notices and issue templates.
 - Isolated native worker mode (`--worker-isolation`) with dedicated IPC descriptors, bounded admission, crash/OOM/timeout isolation and no replay of ambiguous requests.
 
 ### Changed
 
 - Module imports and command names migrated from upstream legacy naming to gooq naming.
-- Default native profile remains `3.2.19-39038`; pure compatibility remains scoped to `3.2.35-54395`.
+- Default native profile remains `3.2.19-39038`; only the pinned native backend is supported.
+- Removed pure/bare-loader signing: pure backend, providers, CLI `pure` format/backend, fixture build tag, HTTP scope header, live-plan kind and related tests/docs.
 
 ### Security
 

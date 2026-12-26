@@ -12,8 +12,10 @@ export default defineConfig({
       { text: '指南', link: '/guide/getting-started' },
       { text: '库 API', link: '/guide/library' },
       { text: '签名标准', items: [
+        { text: '标准 1.0 总览', link: '/reference/signer-standard' },
         { text: '接口格式 1.0', link: '/reference/signer-interface' },
-        { text: '协议 1.0', link: '/reference/signer-protocol' }
+        { text: '协议 1.0', link: '/reference/signer-protocol' },
+        { text: '致谢', link: '/reference/acknowledgements' }
       ] },
       { text: '命令', link: '/reference/commands' }
     ],
@@ -30,10 +32,14 @@ export default defineConfig({
         ]}
       ],
       '/reference/': [
-        { text: '参考', items: [
+        { text: 'GOOQ Signer 标准 1.0', items: [
+          { text: '标准总览', link: '/reference/signer-standard' },
+          { text: '接口格式 1.0', link: '/reference/signer-interface' },
+          { text: '协议 1.0', link: '/reference/signer-protocol' }
+        ]},
+        { text: '参考与致谢', items: [
           { text: '命令行', link: '/reference/commands' },
-          { text: 'GOOQ Signer 接口格式 1.0', link: '/reference/signer-interface' },
-          { text: 'GOOQ Signer 协议 1.0', link: '/reference/signer-protocol' }
+          { text: '致谢相关项目', link: '/reference/acknowledgements' }
         ]}
       ]
     },
