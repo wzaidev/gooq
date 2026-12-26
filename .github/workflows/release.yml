@@ -114,6 +114,10 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
       - uses: actions/download-artifact@v4
         with:
           path: release-assets
@@ -125,15 +129,35 @@ jobs:
         run: |
           set -euo pipefail
           ls -la release-assets
+          PREV_TAG="$(git describe --tags --abbrev=0 "${TAG}^" 2>/dev/null || true)"
+          if [ -n "${PREV_TAG}" ]; then
+            RANGE="${PREV_TAG}..${TAG}"
+            COMPARE_URL="https://github.com/${GITHUB_REPOSITORY}/compare/${PREV_TAG}...${TAG}"
+          else
+            RANGE="${TAG}"
+            COMPARE_URL="https://github.com/${GITHUB_REPOSITORY}/tree/${TAG}"
+          fi
+          {
+            echo "## Commits"
+            echo
+            git log --reverse --pretty=format:'- `%h` %s (%an)' "${RANGE}"
+            echo
+            echo
+            echo "## Compare"
+            echo
+            echo "${COMPARE_URL}"
+          } > release-notes.md
+          cat release-notes.md
           if gh release view "${TAG}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
             gh release upload "${TAG}" release-assets/* --repo "${GITHUB_REPOSITORY}" --clobber
+            gh release edit "${TAG}" --repo "${GITHUB_REPOSITORY}" --notes-file release-notes.md
           else
             case "${TAG}" in
               *-*)
-                gh release create "${TAG}" release-assets/* --repo "${GITHUB_REPOSITORY}" --title "${TAG}" --generate-notes --prerelease
+                gh release create "${TAG}" release-assets/* --repo "${GITHUB_REPOSITORY}" --title "${TAG}" --notes-file release-notes.md --prerelease
                 ;;
               *)
-                gh release create "${TAG}" release-assets/* --repo "${GITHUB_REPOSITORY}" --title "${TAG}" --generate-notes
+                gh release create "${TAG}" release-assets/* --repo "${GITHUB_REPOSITORY}" --title "${TAG}" --notes-file release-notes.md
                 ;;
             esac
           fi
