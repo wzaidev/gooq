@@ -3,7 +3,6 @@ package login
 import (
 	"context"
 	"encoding/hex"
-	"errors"
 	"testing"
 
 	"github.com/wzaidev/gooq/common"
@@ -14,35 +13,6 @@ type signProviderFunc func(context.Context, string, int32, []byte) (*sign.SignRe
 
 func (f signProviderFunc) Sign(ctx context.Context, command string, sequence int32, body []byte) (*sign.SignResult, error) {
 	return f(ctx, command, sequence, body)
-}
-
-type bareLoaderSignProviderFunc signProviderFunc
-
-func (f bareLoaderSignProviderFunc) Sign(ctx context.Context, command string, sequence int32, body []byte) (*sign.SignResult, error) {
-	return signProviderFunc(f)(ctx, command, sequence, body)
-}
-
-func (f bareLoaderSignProviderFunc) BareLoaderOnly() bool { return true }
-
-func TestDynamicSignProviderRejectsBareLoaderFactoryResult(t *testing.T) {
-	session := testSession(t)
-	calls := 0
-	provider, err := NewDynamicSignProvider(session, 12345, func(int64, string) (sign.SignProvider, error) {
-		return bareLoaderSignProviderFunc(func(context.Context, string, int32, []byte) (*sign.SignResult, error) {
-			calls++
-			return &sign.SignResult{Sign: []byte{1}}, nil
-		}), nil
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
-	result, err := provider.Sign(context.Background(), CommandTransEmp, 1, nil)
-	if result != nil || !errors.Is(err, sign.ErrPureSessionUnsupported) {
-		t.Fatalf("result = %#v, error = %v; want scoped provider rejection", result, err)
-	}
-	if calls != 0 {
-		t.Fatalf("bare-loader provider was called %d times", calls)
-	}
 }
 
 func TestDynamicSignProviderRefreshesUINAndGUID(t *testing.T) {

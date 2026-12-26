@@ -181,17 +181,6 @@ func TestGooqSignerProviderTransportRedirectAndScopeErrors(t *testing.T) {
 		!errors.Is(err, ErrOutcomeUnknown) || !errors.Is(err, ErrRedirect) {
 		t.Fatalf("redirect result=%#v err=%v", result, err)
 	}
-
-	// A pure-scope header is rejected by a default provider.
-	marked := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("X-Gooq-Bare-Loader-Only", "true")
-		_, _ = io.WriteString(w, `{}`)
-	}))
-	defer marked.Close()
-	markedProvider := testGooqV1Provider(t, marked)
-	if result, err := markedProvider.Sign(context.Background(), "wtlogin.login", 1, nil); result != nil || !errors.Is(err, ErrPureSessionUnsupported) {
-		t.Fatalf("marked result=%#v err=%v", result, err)
-	}
 }
 
 func TestGooqSignerProviderValidationAndWhitelist(t *testing.T) {

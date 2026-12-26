@@ -237,6 +237,12 @@ func (h *handler) signV1(w http.ResponseWriter, r *http.Request) {
 	}
 	if err != nil {
 		switch {
+		case errors.Is(err, ErrWorkerAmbiguous):
+			// Post-send cancellations/timeouts are wrapped with
+			// WorkerAmbiguousError, which also unwraps context.Canceled or
+			// context.DeadlineExceeded. Check ambiguity first so they can never
+			// be misclassified as a definite pre-send abort.
+			writeV1Error(w, requestID, http.StatusInternalServerError, "SIGNER_OUTCOME_UNKNOWN", "backend", false, v1DeliveryUnknown)
 		case errors.Is(err, ErrWorkerBusy):
 			writeV1Error(w, requestID, http.StatusServiceUnavailable, "SIGNER_BUSY", "admission", true, v1DeliveryNotSent)
 		case errors.Is(err, ErrWorkerClosed), errors.Is(err, ErrWorkerUnavailable):

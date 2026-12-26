@@ -19,32 +19,22 @@ import (
 	"github.com/wzaidev/gooq/signer"
 )
 
-const (
-	backendNative = "native"
-	backendPure   = "pure"
-)
-
 type options struct {
-	backend        string
 	directory      string
 	tokenFile      string
 	version        string
 	listen         string
-	entropyFile    string
-	timeFile       string
 	internalWorker bool
 	workerIsolate  bool
 }
 
 func main() {
 	config := options{}
-	flag.StringVar(&config.backend, "backend", backendNative, "signing backend: native (default, production) or pure (fixed-profile bare-loader)")
-	flag.StringVar(&config.directory, "directory", "", "directory containing module.json and verified native files (required for native; unused by pure)")
+	flag.StringVar(&config.directory, "directory", "", "directory containing module.json and verified native files (required)")
 	flag.StringVar(&config.tokenFile, "token-file", "", "file containing exactly 64 lowercase hexadecimal token characters (required)")
-	flag.StringVar(&config.version, "version", "", "profile version; native defaults to module.json, pure requires 3.2.35-54395")
-	registerPureFixtureFlags(&config)
+	flag.StringVar(&config.version, "version", "", "profile version; defaults to module.json")
 	flag.StringVar(&config.listen, "listen", signer.DefaultListenAddress, "literal loopback IP and port")
-	flag.BoolVar(&config.workerIsolate, "worker-isolation", false, "experimental: run native signing in an isolated child process using the same executable")
+	flag.BoolVar(&config.workerIsolate, "worker-isolation", false, "run native signing in an isolated child process using the same executable")
 	flag.BoolVar(&config.internalWorker, "internal-worker", false, "internal binary IPC worker mode; not for direct use")
 	flag.Parse()
 	if config.internalWorker {
@@ -71,21 +61,8 @@ func run(ctx context.Context, config options, output io.Writer) error {
 	if config.internalWorker {
 		return errors.New("signer: internal worker mode cannot start the HTTP service")
 	}
-	backendName := config.backend
-	if backendName == "" {
-		backendName = backendNative
-	}
-	switch backendName {
-	case backendNative:
-		if config.directory == "" {
-			return errors.New("signer: -directory is required")
-		}
-	case backendPure:
-	default:
-		return fmt.Errorf("signer: invalid -backend %q (must be native or pure)", config.backend)
-	}
-	if config.workerIsolate && backendName != backendNative {
-		return errors.New("signer: -worker-isolation supports only the native backend")
+	if config.directory == "" {
+		return errors.New("signer: -directory is required")
 	}
 	if config.tokenFile == "" {
 		return errors.New("signer: -token-file is required")
@@ -93,32 +70,8 @@ func run(ctx context.Context, config options, output io.Writer) error {
 	if err := signer.ValidateListenAddress(config.listen); err != nil {
 		return err
 	}
-	switch backendName {
-	case backendNative:
-		if config.version != "" {
-			if _, err := signer.LookupProfile(config.version); err != nil {
-				return err
-			}
-		}
-	case backendPure:
-		if config.version == "" {
-			return errors.New("signer: -version 3.2.35-54395 is required for pure backend")
-		}
-		if config.version != signer.Version54395 {
-			return fmt.Errorf("%w: pure backend supports only %q", signer.ErrUnsupportedProfile, signer.Version54395)
-		}
-	}
-	if config.entropyFile != "" && backendName != backendPure {
-		return errors.New("signer: -entropy-file requires the pure backend")
-	}
-	if config.timeFile != "" && backendName != backendPure {
-		return errors.New("signer: -time-file requires the pure backend")
-	}
-	if !pureFixturesCompiled && (config.entropyFile != "" || config.timeFile != "") {
-		return errors.New("signer: deterministic fixtures require a separate -tags purefixtures research build")
-	}
-	if config.timeFile != "" {
-		if _, err := signer.PureTimeFile(config.timeFile); err != nil {
+	if config.version != "" {
+		if _, err := signer.LookupProfile(config.version); err != nil {
 			return err
 		}
 	}
@@ -127,9 +80,7 @@ func run(ctx context.Context, config options, output io.Writer) error {
 		return err
 	}
 	var backend signer.Backend
-	if backendName == backendPure {
-		backend, err = openPureBackend(config)
-	} else if config.workerIsolate {
+	if config.workerIsolate {
 		executable, executableErr := os.Executable()
 		if executableErr != nil {
 			return executableErr

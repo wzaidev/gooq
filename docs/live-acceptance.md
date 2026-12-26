@@ -20,7 +20,7 @@ No live network was used while developing or testing this package. Its tests use
 
 Parsing is strict JSON and performs no session, signer, file, or network access. Unknown top-level/target/signer fields, trailing JSON values, plans over 1 MiB, invalid targets, unsupported operations, and multi-variable experiments are rejected. `app_info` uses the existing complete `common.AppInfo` representation.
 
-The signer URL and bearer token are **environment variable names**, not plan values. Unsigned compatibility fallback is always disabled. `legacy` selects NeoLuna's authenticated `{cmd,seq,src}` + matching-version provider and requires `token_env`; it does not select the older unauthenticated URL provider. A pure HTTP service emits `X-Gooq-Bare-Loader-Only`; ordinary live legacy/Lagrange providers reject that scope, and explicit BareLoader research providers are not selectable by a live plan and are rejected by `client.NewPC`.
+The signer URL and bearer token are **environment variable names**, not plan values. Unsigned compatibility fallback is always disabled. `legacy` selects NeoLuna's authenticated `{cmd,seq,src}` + matching-version provider and requires `token_env`; it does not select the older unauthenticated URL provider. Pure/bare-loader signing and its scope header have been removed; only the pinned native backend is available.
 
 Example with placeholder account numbers and paths (replace them locally; do not commit a real plan or session):
 
@@ -103,7 +103,7 @@ Timeout values are milliseconds from 0 through 120000. Zero selects defaults: lo
 
 An optional experiment must contain exactly one change. The plan is the **effective candidate arm**, so `candidate` must equal the corresponding effective plan value. Allowed variables are:
 
-- `signer.kind` (`lagrange_v2`, `legacy`, or experimental `pure`; `pure` requires no `url_env`/`token_env`, uses the embedded guarded Linux 54395 backend, is rejected for real/resumed QQ Sessions with `ErrPureSessionUnsupported`, and is not an L4 or production-validity claim)
+- `signer.kind` (`lagrange_v2` or `legacy`; `pure` has been removed and is rejected by plan validation)
 - `app_info.currentVersion`
 - `group.operation`
 - `qzone.uin`

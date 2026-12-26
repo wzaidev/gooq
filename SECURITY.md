@@ -12,7 +12,7 @@ Please report vulnerabilities privately through GitHub Security Advisories on `w
 - Native module and dependencies must be hash-verified before `dlopen`.
 - Signing failures must remain fail-closed; never add implicit unsigned fallback for live clients.
 - After a request may have reached a signer worker/native call, crashes, timeouts and disconnects are ambiguous and must never be automatically replayed.
-- The `pure`/bare-loader backend is offline research only and must be rejected for real QQ sessions.
+- Pure/bare-loader signing has been removed. Only a verified pinned native module (in-process or isolated worker) may produce signatures; any alternative or unsigned backend must be rejected.
 
 ## Supported versions
 

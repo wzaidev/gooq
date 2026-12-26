@@ -23,7 +23,6 @@ type LagrangeUrlSignProvider struct {
 	isMacQUA        bool
 	protocolVersion string
 	client          *http.Client
-	bareLoaderOnly  bool
 }
 
 var _ SignProvider = (*LagrangeUrlSignProvider)(nil)
@@ -67,23 +66,6 @@ func NewLagrangeUrlSignProvider(rawURL, token string, uin int64, guid, qua strin
 	}, nil
 }
 
-// NewBareLoaderLagrangeUrlSignProvider constructs an explicitly offline
-// research provider. It requires the pure scope header, forbids unsigned
-// fallback and is rejected by client.NewPC.
-func NewBareLoaderLagrangeUrlSignProvider(rawURL, token string, uin int64, guid, qua string, clients ...*http.Client) (*LagrangeUrlSignProvider, error) {
-	provider, err := NewLagrangeUrlSignProvider(rawURL, token, uin, guid, qua, clients...)
-	if err != nil {
-		return nil, err
-	}
-	provider.bareLoaderOnly = true
-	return provider, nil
-}
-
-// BareLoaderOnly reports the immutable construction-time session restriction.
-func (p *LagrangeUrlSignProvider) BareLoaderOnly() bool {
-	return p != nil && p.bareLoaderOnly
-}
-
 var pcQUAPattern = regexp.MustCompile(`^V1_(?:WIN|LNX|MAC)_NQ_([0-9]+(?:\.[0-9]+)*)_([0-9]+)_GW_B$`)
 
 func protocolVersionFromQUA(qua string) string {
@@ -98,11 +80,7 @@ func protocolVersionFromQUA(qua string) string {
 // Linux and Mac QUAs use their respective command whitelists. Other QUAs are
 // not filtered, matching Acidify's PC provider.
 func (p *LagrangeUrlSignProvider) Sign(ctx context.Context, cmd string, seq int32, src []byte) (*SignResult, error) {
-	result, err := p.sign(ctx, cmd, seq, src)
-	if p.bareLoaderOnly && err != nil {
-		return nil, &SessionUnsupportedError{Cause: err}
-	}
-	return result, err
+	return p.sign(ctx, cmd, seq, src)
 }
 
 func (p *LagrangeUrlSignProvider) sign(ctx context.Context, cmd string, seq int32, src []byte) (*SignResult, error) {
@@ -145,9 +123,6 @@ func (p *LagrangeUrlSignProvider) sign(ctx context.Context, cmd string, seq int3
 		return nil, signRequestError(ctx, err)
 	}
 	defer resp.Body.Close()
-	if err := validateBareLoaderHTTPResponse(resp, p.bareLoaderOnly); err != nil {
-		return nil, err
-	}
 	if resp.StatusCode >= 300 && resp.StatusCode < 400 {
 		return nil, ErrRedirect
 	}

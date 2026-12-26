@@ -159,6 +159,8 @@ func TestV1BackendErrorClassification(t *testing.T) {
 		{name: "closed pre-send", backendErr: ErrWorkerClosed, status: http.StatusServiceUnavailable, code: "SIGNER_UNAVAILABLE", category: "lifecycle", retryable: true, delivery: "not_sent"},
 		{name: "unavailable pre-send", backendErr: ErrWorkerUnavailable, status: http.StatusServiceUnavailable, code: "SIGNER_UNAVAILABLE", category: "lifecycle", retryable: true, delivery: "not_sent"},
 		{name: "generic backend failure", backendErr: ErrSignatureUnavailable, status: http.StatusInternalServerError, code: "SIGNER_OUTCOME_UNKNOWN", category: "backend", delivery: "unknown"},
+		{name: "ambiguous worker cancel", backendErr: &WorkerAmbiguousError{Generation: 1, RequestID: 1, Cause: context.Canceled}, status: http.StatusInternalServerError, code: "SIGNER_OUTCOME_UNKNOWN", category: "backend", delivery: "unknown"},
+		{name: "ambiguous worker timeout", backendErr: &WorkerAmbiguousError{Generation: 1, RequestID: 1, Cause: context.DeadlineExceeded}, status: http.StatusInternalServerError, code: "SIGNER_OUTCOME_UNKNOWN", category: "backend", delivery: "unknown"},
 		{name: "malformed empty signature", result: Signature{Token: []byte{1}}, status: http.StatusInternalServerError, code: "SIGNER_OUTCOME_UNKNOWN", category: "backend", delivery: "unknown"},
 	}
 	for _, test := range tests {
@@ -187,7 +189,7 @@ func (b contextErrorBackend) SignContext(context.Context, string, int32, []byte)
 	return Signature{}, b.contextErr
 }
 
-func TestV1RequestAbortedBeforeBackendAndBareLoaderScope(t *testing.T) {
+func TestV1RequestAbortedBeforeBackend(t *testing.T) {
 	backend := contextErrorBackend{stubBackend: newStubBackend(), contextErr: context.Canceled}
 	handler, err := NewHandler(backend, testToken)
 	if err != nil {
@@ -201,25 +203,6 @@ func TestV1RequestAbortedBeforeBackendAndBareLoaderScope(t *testing.T) {
 	request := authorizedV1Request(testV1Body()).WithContext(canceledCtx)
 	response = serveRequest(handler, request)
 	assertV1Error(t, response, http.StatusRequestTimeout, testV1RequestID, "REQUEST_ABORTED", "transport", false, "not_sent")
-}
-
-type bareLoaderV1Backend struct{ *stubBackend }
-
-func (bareLoaderV1Backend) BareLoaderOnly() bool { return true }
-
-func TestV1PropagatesBareLoaderScopeHeader(t *testing.T) {
-	handler, err := NewHandler(bareLoaderV1Backend{newStubBackend()}, testToken)
-	if err != nil {
-		t.Fatal(err)
-	}
-	response := serveRequest(handler, authorizedV1Request(testV1Body()))
-	if response.Code != http.StatusOK || response.Header().Get(BareLoaderOnlyHeader) != "true" {
-		t.Fatalf("v1 bare-loader response = %d %#v", response.Code, response.Header())
-	}
-	health := serveRequest(handler, authorizedRequest(http.MethodGet, "http://127.0.0.1/gooq/v1/health", ""))
-	if health.Code != http.StatusOK || health.Header().Get(BareLoaderOnlyHeader) != "true" {
-		t.Fatalf("v1 bare-loader health = %d %#v", health.Code, health.Header())
-	}
 }
 
 func assertV1Error(t *testing.T, response *httptest.ResponseRecorder, status int, requestID, code, category string, retryable bool, delivery string) {

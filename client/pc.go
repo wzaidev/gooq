@@ -122,9 +122,6 @@ func NewPC(parent context.Context, appInfo common.AppInfo, session *common.Sessi
 			return nil, err
 		}
 	}
-	if provider, ok := signer.(interface{ BareLoaderOnly() bool }); ok && provider.BareLoaderOnly() {
-		return nil, sign.ErrPureSessionUnsupported
-	}
 	minLogLevel := options.MinLogLevel
 	if minLogLevel == logging.Verbose && !options.MinLogLevelSet {
 		minLogLevel = logging.Info

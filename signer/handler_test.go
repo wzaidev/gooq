@@ -12,7 +12,6 @@ import (
 	"strings"
 	"sync"
 	"testing"
-	"time"
 )
 
 const (
@@ -104,9 +103,6 @@ func TestLegacyExactResponseAndBytes(t *testing.T) {
 	if response.Header().Get("Cache-Control") != "no-store" || response.Header().Get("Content-Type") != "application/json" {
 		t.Fatalf("response headers = %#v", response.Header())
 	}
-	if response.Header().Get(BareLoaderOnlyHeader) != "" {
-		t.Fatalf("native/stub response unexpectedly has bare-loader scope: %#v", response.Header())
-	}
 	call := backend.lastCall()
 	if call.command != "wtlogin.trans_emp" || call.sequence != -2147483648 || !bytes.Equal(call.body, []byte{0, 1, 0xff}) {
 		t.Fatalf("backend call = %+v", call)
@@ -142,52 +138,6 @@ func TestHealthRequiresAuthAndDoesNotClaimQQVerification(t *testing.T) {
 	}
 	if backend.callCount() != 0 {
 		t.Fatal("health called native backend")
-	}
-}
-
-func TestPureHealthChecksBackendReadinessWithoutSigning(t *testing.T) {
-	backend := newPureForTest(t, pureFreshEntropyHex)
-	handler, err := NewHandler(backend, testToken)
-	if err != nil {
-		t.Fatal(err)
-	}
-	clockCalls := 0
-	now := backend.now
-	backend.now = func() time.Time {
-		clockCalls++
-		return now()
-	}
-	check := func(wantStatus int, wantReady bool) {
-		t.Helper()
-		response := serveRequest(handler, authorizedRequest(http.MethodGet, "http://127.0.0.1/health", ""))
-		if response.Code != wantStatus {
-			t.Fatalf("health status = %d, want %d: %s", response.Code, wantStatus, response.Body.String())
-		}
-		var value healthResponse
-		if err := json.Unmarshal(response.Body.Bytes(), &value); err != nil {
-			t.Fatal(err)
-		}
-		if value.Ready != wantReady || value.SignatureValidity != "NOT_VERIFIED_WITH_QQ" {
-			t.Fatalf("health = %+v, want ready=%v", value, wantReady)
-		}
-	}
-	check(http.StatusOK, true)
-	for index := 0; index < pureMaxInFlight; index++ {
-		backend.inFlight <- struct{}{}
-	}
-	check(http.StatusServiceUnavailable, false)
-	for index := 0; index < pureMaxInFlight; index++ {
-		<-backend.inFlight
-	}
-	backend.now = nil
-	check(http.StatusServiceUnavailable, false)
-	backend.now = now
-	backend.signState = nil
-	check(http.StatusServiceUnavailable, false)
-	backend.signState = pureSignState
-	check(http.StatusOK, true)
-	if clockCalls != 0 || backend.counter != 0 {
-		t.Fatalf("health caused signing state: clocks=%d counter=%d", clockCalls, backend.counter)
 	}
 }
 
