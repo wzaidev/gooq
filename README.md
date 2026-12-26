@@ -82,6 +82,17 @@ Read [`spec/signer/gooq-signer-protocol-v1.md`](spec/signer/gooq-signer-protocol
 - Build locally: `cd website && npm ci && npm run docs:build`
 - GitHub Pages workflow: `.github/workflows/pages.yml`
 
+## Releases
+
+Pushing a version tag such as `v0.1.0` runs the release workflow: it verifies formatting, tests, Race and vet, builds `gooq`, `gooq-android`, `gooq-signer` and `gooq-acceptance` for Linux, Windows and macOS, and publishes the archives with SHA-256 files on the GitHub Release.
+
+```bash
+git tag -a v0.1.0 -m "v0.1.0"
+git push origin v0.1.0
+```
+
+Tags with a prerelease suffix such as `v0.1.0-beta.1` are published as prereleases. Linux amd64 `gooq-signer` keeps the cgo native backend available; other platform archives use fail-closed cgo-disabled builds.
+
 ## Development
 
 ```bash
