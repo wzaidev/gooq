@@ -1,26 +1,237 @@
-# 签名与安全
+# 签名服务器与安全
 
-## 推荐部署
+gooq 的签名服务器标准不是“某个旧接口的说明”，而是由两份规范共同定义的新标准：
 
-- 只监听 `127.0.0.1`，使用独立系统账号。
-- 官方 `wrapper.node` 与依赖放入只读目录，并在 `dlopen` 前逐文件 SHA-256 校验。
-- 使用 `cmd/gooq-signer --worker-isolation`：父进程负责 HTTP/token/限流；子进程只加载模块并通过专用 IPC 管道响应。
-- worker 的 stdout/stderr 不进入 IPC；队列有界，超限返回 `SIGNER_BUSY`。
-- worker 崩溃、OOM、超时、断开后的已发送请求是歧义结果，禁止自动重放；下一次全新请求才可启动新 generation。
+| 规范 | 内容 | 规范原文 | 本站页面 |
+|---|---|---|---|
+| **接口格式 1.0** | HTTP/JSON 端点、字段、类型、限制、错误信封 | `spec/signer/gooq-signer-interface-v1.md` | [GOOQ Signer 接口格式 1.0](../reference/signer-interface.md) |
+| **协议 1.0** | 生命周期、请求身份、结果分类、重试规则、worker generation、安全 | `spec/signer/gooq-signer-protocol-v1.md` | [GOOQ Signer 协议 1.0](../reference/signer-protocol.md) |
 
-## 支持的 pinned native profiles
+新接口路径是 **`/gooq/v1/health`** 和 **`/gooq/v1/sign`**。旧的 `/health`、`/api/sign/sec-sign`、`/` 仅保留为 旧版 V2 兼容适配器，不属于 GOOQ Signer Protocol 1.0。
 
-| 版本 | 入口 | wrapper.node SHA-256 |
+## 1. 推荐部署拓扑
+
+```text
+QQ 客户端 / gooq SDK
+        │  loopback HTTP 或 TLS + Bearer token + /gooq/v1 JSON
+        ▼
+gooq-signer（HTTP 父进程，127.0.0.1:8080）
+        │  有界准入、预发送/歧义分类、无 token IPC
+        ▼
+隔离 worker 子进程
+        │  已校验的官方 wrapper.node
+        ▼
+固定 profile：3.2.19-39038 / 3.2.35-54395 / 3.2.36-55123
+```
+
+- 只监听 `127.0.0.1` 或 `::1`；默认 `127.0.0.1:8080`。
+- 使用专用系统账号运行；官方模块目录只读；token 文件 `0600` 或密钥库。
+- 生产推荐 `--worker-isolation`：父进程处理 HTTP/token/认证，worker 只加载已校验模块并通过专用 fd3/fd4 IPC 执行签名。
+- worker 的 stdout/stderr 不进入 IPC；worker 不接收客户端 token、不监听端口。
+- 生产禁止注入、Hook、读取 QQ 进程内存，禁止假签名或静默 unsigned fallback。
+
+## 2. 启动前准备
+
+### 2.1 固定官方模块
+
+把官方模块目录放在只读位置，并保持 `module.json`、模块文件、依赖文件以及哈希完整。服务启动前会验证：
+
+- profile 版本与 entry offset
+- 官方模块 SHA-256
+- 依赖清单哈希
+
+未验证的文件、未知 offset 或 profile 不匹配都会失败关闭，不会加载猜测的模块。
+
+### 2.2 生成 token
+
+参考服务端要求 64 位小写十六进制 token（32 字节随机）：
+
+```bash
+umask 077
+python3 -c 'import secrets; print(secrets.token_hex(32))' > /protected/signer.token
+chmod 600 /protected/signer.token
+```
+
+不要把 token 写进命令行、URL、日志或 Git；客户端从环境变量或受保护文件读取。
+
+## 3. 启动签名服务
+
+```bash
+go run ./cmd/gooq-signer \
+  -directory /path/to/module \
+  -version 3.2.35-54395 \
+  -token-file /protected/signer.token \
+  -listen 127.0.0.1:8080 \
+  --worker-isolation
+```
+
+可选参数：
+
+- `-backend native`：默认生产后端（Linux x86-64 + cgo）。
+- `-backend pure`：显式研究范围的 bare-loader，仅支持 `3.2.35-54395`，响应带 `X-Gooq-Bare-Loader-Only: true`，真实 Session 客户端会拒绝。
+- `--worker-isolation`：仅 native；父进程不 `dlopen`，使用隔离 worker。
+- `--listen`：只接受字面 loopback IP + 端口。
+
+## 4. 先检查健康状态
+
+```bash
+curl -sS \
+  -H "Authorization: Bearer $GOOQ_SIGNER_TOKEN" \
+  http://127.0.0.1:8080/gooq/v1/health
+```
+
+示例响应：
+
+```json
+{
+  "protocol": "gooq-signer/1.0",
+  "interface": "gooq-signer-http/1",
+  "ready": true,
+  "profile": {
+    "version": "3.2.35-54395",
+    "module_sha256": "dc5209e20002735e31a20c9cded0a807d1db4779277dec66c9221ea28a870328",
+    "signature_validity": "NOT_VERIFIED_WITH_QQ"
+  },
+  "limits": {
+    "max_packet_bytes": 1048576,
+    "max_request_bytes": 2101248
+  },
+  "capabilities": {
+    "sign": true
+  }
+}
+```
+
+> `ready:true` 只说明服务可以尝试签名；`signature_validity:"NOT_VERIFIED_WITH_QQ"` 表示健康检查和合成测试都不是 QQ 真号验收。
+
+## 5. 使用新接口签名
+
+### 5.1 直接 HTTP 调用
+
+```bash
+curl -sS \
+  -H "Authorization: Bearer $GOOQ_SIGNER_TOKEN" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "protocol":"gooq-signer/1.0",
+    "request_id":"req-1",
+    "profile":"3.2.35-54395",
+    "client":{
+      "uin":10001,
+      "guid":"00112233445566778899aabbccddeeff",
+      "qua":"V1_LNX_NQ_3.2.35_54395_GW_B"
+    },
+    "packet":{
+      "command":"wtlogin.login",
+      "sequence":1,
+      "body_hex":"00ff10"
+    }
+  }' \
+  http://127.0.0.1:8080/gooq/v1/sign
+```
+
+成功响应：
+
+```json
+{
+  "protocol": "gooq-signer/1.0",
+  "request_id": "req-1",
+  "status": "signed",
+  "profile": {
+    "version": "3.2.35-54395",
+    "module_sha256": "dc5209e20002735e31a20c9cded0a807d1db4779277dec66c9221ea28a870328",
+    "signature_validity": "NOT_VERIFIED_WITH_QQ"
+  },
+  "signature": {
+    "sign_hex": "aa",
+    "token_hex": "",
+    "extra_hex": "10"
+  }
+}
+```
+
+### 5.2 Go SDK
+
+```go
+provider, err := sign.NewGooqSignerProvider(
+    "http://127.0.0.1:8080",
+    token, // 从受保护文件/环境读取
+    uin,
+    guid, // 32 位小写 hex
+    "V1_LNX_NQ_3.2.35_54395_GW_B",
+)
+if err != nil {
+    return err
+}
+result, err := provider.Sign(ctx, "wtlogin.login", seq, body)
+```
+
+### 5.3 CLI
+
+```bash
+go run ./cmd/gooq \
+  -app linux-54395 \
+  -session ./session.json \
+  -sign-url http://127.0.0.1:8080 \
+  -sign-format gooq-v1 \
+  -sign-token-file /protected/signer.token
+```
+
+token 也可以放在默认 `GOOQ_SIGN_TOKEN` 指向的环境变量中；不要写进命令行参数、URL 或仓库。
+
+`-sign-format` 支持：
+
+- `gooq-v1`：新的 GOOQ Signer Interface/Protocol 1.0（推荐）
+- `compat-v2`：旧版 V2 兼容 adapter
+- `legacy`：旧兼容 adapter
+- `pure`：实验性 embedded bare-loader
+
+## 6. 结果分类与重试规则
+
+新协议把每次签名尝试分成三类：
+
+| 结果 | 依据 | 客户端动作 |
+|---|---|---|
+| **Signed** | `200 signed` 且全部严格校验通过 | 可使用签名；QQ 是否接受仍需真实验收 |
+| **Definitely not sent** | 合法错误信封 `delivery:"not_sent"` | 明确失败；仅 `retryable:true`（503 BUSY/UNAVAILABLE）可用**新请求**退避重试 |
+| **Outcome unknown** | `SIGNER_OUTCOME_UNKNOWN`、超时、断连、重定向、非法响应 | fail-closed，**绝不自动重放** |
+
+关键规则：
+
+1. 每次尝试必须生成新的 `request_id` 和新的 `sequence`；重试也必须是新请求，不能重放旧请求。
+2. 只有 `503 SIGNER_BUSY` / `SIGNER_UNAVAILABLE` 且 `delivery:"not_sent"` 且 `retryable:true` 才允许自动重试，并要有界退避。
+3. `500 SIGNER_OUTCOME_UNKNOWN`（`delivery:"unknown"`）绝不自动重试。
+4. 传输超时、断连、3xx、非法响应 envelope、request ID 不一致都按 unknown 处理。
+5. SDK 重试耗尽或遇到 fail-closed 错误必须返回失败，绝不能回退 unsigned。
+6. 服务端每次请求最多调用一次 backend；worker 发送后崩溃/超时会退役当前 generation，新请求才可启动新 generation。
+
+详细状态图和分类见 [GOOQ Signer 协议 1.0](../reference/signer-protocol.md)。
+
+## 7. 支持的 pinned native profiles
+
+| 版本 | entry offset | wrapper.node SHA-256 |
 |---|---|---|
 | `3.2.19-39038` | `0x5ADE220` | `129a5f92575a3ca86e00e03359df48abb40357234f67813bf5cfb1113022068b` |
 | `3.2.35-54395` | `0x6856284` | `dc5209e20002735e31a20c9cded0a807d1db4779277dec66c9221ea28a870328` |
 | `3.2.36-55123` | `0x69225AC` | `9587c669adbfc5e785bdc4c5eed063ff4c19833dad2558afac88410f84d3a973` |
 
-默认 profile 不会静默切换。`pure` 是仅离线研究后端，真实 Session 会被 `gooq` 组合边界拒绝。
+默认 profile 保持 `3.2.19-39038`；`pure` 仅支持 `3.2.35-54395`，且真实 Session 会被拒绝。
 
-## 禁止事项
+## 8. 禁止事项
 
-- 不注入、不 Hook、不读取 QQ 进程内存。
-- 不造假签名、假登录、假 URL/MsgInfo 或未经验证的线上接受。
-- 不把 `/health` 或 48 字节签名长度当作 QQ 验收。
-- 不把秘密、session 或 token 写日志、提交 Git 或放入 URL。
+- 禁止注入、Hook、读取 QQ 进程内存。
+- 禁止假签名、绕过登录、接受未验证的 URL/MsgInfo。
+- 禁止把 `/health`、48 字节签名或合成测试当作 QQ 真号验收。
+- 禁止把 token、session 或原始包体写进日志、Git 或 URL。
+- 禁止自动重放任何结果未知的签名请求。
+- 禁止普通 Session 客户端使用带有 `X-Gooq-Bare-Loader-Only` 的 pure 响应。
+
+## 9. Legacy 兼容接口
+
+如果需要兼容旧客户端，参考服务端仍提供：
+
+- `GET /health`
+- `POST /api/sign/sec-sign`（旧版 V2）
+- `POST /`（旧版 legacy，已弃用）
+
+它们不属于新的 GOOQ Signer Interface/Protocol 1.0，不携带 v1 的 `request_id`、严格字段和 `delivery/retryable` 结果分类。新集成必须直接使用 `/gooq/v1/*`，不得依赖这些兼容接口。

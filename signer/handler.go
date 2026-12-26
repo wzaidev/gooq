@@ -18,7 +18,7 @@ import (
 const (
 	// BareLoaderOnlyHeader prevents first-party HTTP clients from mistaking a
 	// scoped pure response for a general QQ Session signature.
-	BareLoaderOnlyHeader = "X-Acidify-Bare-Loader-Only"
+	BareLoaderOnlyHeader = "X-Gooq-Bare-Loader-Only"
 
 	// MaxSourceBytes is the maximum decoded packet size accepted by either API.
 	MaxSourceBytes = 1 << 20
@@ -53,12 +53,21 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if backend, ok := h.backend.(interface{ BareLoaderOnly() bool }); ok && backend.BareLoaderOnly() {
 		w.Header().Set(BareLoaderOnlyHeader, "true")
 	}
+	v1Route := strings.HasPrefix(r.URL.Path, "/gooq/v1/")
 	if !h.authenticated(r) {
-		writeJSON(w, http.StatusUnauthorized, errorResponse{Error: "UNAUTHORIZED"})
+		if v1Route {
+			writeV1Error(w, "", http.StatusUnauthorized, "UNAUTHORIZED", "authentication", false, v1DeliveryNotSent)
+		} else {
+			writeJSON(w, http.StatusUnauthorized, errorResponse{Error: "UNAUTHORIZED"})
+		}
 		return
 	}
 	if r.URL.RawQuery != "" || r.URL.ForceQuery {
-		writeJSON(w, http.StatusNotFound, errorResponse{Error: "NOT_FOUND"})
+		if v1Route {
+			writeV1Error(w, "", http.StatusNotFound, "NOT_FOUND", "routing", false, v1DeliveryNotSent)
+		} else {
+			writeJSON(w, http.StatusNotFound, errorResponse{Error: "NOT_FOUND"})
+		}
 		return
 	}
 	switch {
@@ -68,7 +77,15 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		h.signLegacy(w, r)
 	case r.Method == http.MethodPost && r.URL.Path == "/api/sign/sec-sign":
 		h.signV2(w, r)
+	case r.Method == http.MethodGet && r.URL.Path == v1HealthPath:
+		h.healthV1(w, r)
+	case r.Method == http.MethodPost && r.URL.Path == v1SignPath:
+		h.signV1(w, r)
 	default:
+		if v1Route {
+			writeV1Error(w, "", http.StatusNotFound, "NOT_FOUND", "routing", false, v1DeliveryNotSent)
+			return
+		}
 		writeJSON(w, http.StatusNotFound, errorResponse{Error: "NOT_FOUND"})
 	}
 }
@@ -252,43 +269,45 @@ func matchesBackendQUA(qua, version string) bool {
 }
 
 func readJSONRequest(w http.ResponseWriter, r *http.Request) ([]byte, bool) {
-	if len(r.TransferEncoding) != 0 || len(r.Header.Values("Transfer-Encoding")) != 0 ||
-		len(r.Header.Values("Content-Encoding")) != 0 {
-		rejectSigningRequest(w)
-		return nil, false
-	}
-	contentTypes := r.Header.Values("Content-Type")
-	if len(contentTypes) != 1 {
-		rejectSigningRequest(w)
-		return nil, false
-	}
-	mediaType, _, err := mime.ParseMediaType(contentTypes[0])
-	if err != nil || mediaType != "application/json" {
-		rejectSigningRequest(w)
-		return nil, false
-	}
-	if r.ContentLength < 1 || r.ContentLength > MaxRequestBody || r.Body == nil {
-		rejectSigningRequest(w)
-		return nil, false
-	}
-	contentLengths := r.Header.Values("Content-Length")
-	if len(contentLengths) > 1 {
-		rejectSigningRequest(w)
-		return nil, false
-	}
-	if len(contentLengths) == 1 {
-		declared, ok := decimalContentLength(contentLengths[0])
-		if !ok || declared != r.ContentLength {
-			rejectSigningRequest(w)
-			return nil, false
-		}
-	}
-	payload, err := io.ReadAll(io.LimitReader(r.Body, MaxRequestBody+1))
-	if err != nil || len(payload) > MaxRequestBody || int64(len(payload)) != r.ContentLength {
+	payload, err := readStrictJSONPayload(r)
+	if err != nil {
 		rejectSigningRequest(w)
 		return nil, false
 	}
 	return payload, true
+}
+
+func readStrictJSONPayload(r *http.Request) ([]byte, error) {
+	if len(r.TransferEncoding) != 0 || len(r.Header.Values("Transfer-Encoding")) != 0 ||
+		len(r.Header.Values("Content-Encoding")) != 0 {
+		return nil, errors.New("unsupported transfer encoding")
+	}
+	contentTypes := r.Header.Values("Content-Type")
+	if len(contentTypes) != 1 {
+		return nil, errors.New("invalid content type")
+	}
+	mediaType, _, err := mime.ParseMediaType(contentTypes[0])
+	if err != nil || mediaType != "application/json" {
+		return nil, errors.New("invalid content type")
+	}
+	if r.ContentLength < 1 || r.ContentLength > MaxRequestBody || r.Body == nil {
+		return nil, errors.New("invalid content length")
+	}
+	contentLengths := r.Header.Values("Content-Length")
+	if len(contentLengths) > 1 {
+		return nil, errors.New("multiple content lengths")
+	}
+	if len(contentLengths) == 1 {
+		declared, ok := decimalContentLength(contentLengths[0])
+		if !ok || declared != r.ContentLength {
+			return nil, errors.New("invalid content length")
+		}
+	}
+	payload, err := io.ReadAll(io.LimitReader(r.Body, MaxRequestBody+1))
+	if err != nil || len(payload) > MaxRequestBody || int64(len(payload)) != r.ContentLength {
+		return nil, errors.New("invalid request body")
+	}
+	return payload, nil
 }
 
 func decimalContentLength(value string) (int64, bool) {

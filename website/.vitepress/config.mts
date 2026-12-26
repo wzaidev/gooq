@@ -11,7 +11,10 @@ export default defineConfig({
     nav: [
       { text: '指南', link: '/guide/getting-started' },
       { text: '库 API', link: '/guide/library' },
-      { text: '签名标准', link: '/reference/signer-protocol' },
+      { text: '签名标准', items: [
+        { text: '接口格式 1.0', link: '/reference/signer-interface' },
+        { text: '协议 1.0', link: '/reference/signer-protocol' }
+      ] },
       { text: '命令', link: '/reference/commands' }
     ],
     sidebar: {
@@ -29,7 +32,8 @@ export default defineConfig({
       '/reference/': [
         { text: '参考', items: [
           { text: '命令行', link: '/reference/commands' },
-          { text: 'GOOQ Signer Protocol 1.0', link: '/reference/signer-protocol' }
+          { text: 'GOOQ Signer 接口格式 1.0', link: '/reference/signer-interface' },
+          { text: 'GOOQ Signer 协议 1.0', link: '/reference/signer-protocol' }
         ]}
       ]
     },

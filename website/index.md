@@ -9,8 +9,8 @@ hero:
       text: 快速开始
       link: /guide/getting-started
     - theme: alt
-      text: 签名服务器标准
-      link: /reference/signer-protocol
+      text: 签名接口与协议标准
+      link: /reference/signer-interface
 features:
   - title: PC + Android 不拆分
     details: 协议差异保留在适配层，两个平台共享公共模型、加密、签名与发布。

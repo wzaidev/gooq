@@ -12,7 +12,7 @@ go get github.com/wzaidev/gooq
 
 ```go
 session, _ := common.EmptySessionStore()
-provider, _ := sign.NewLagrangeUrlSignProvider(
+provider, _ := sign.NewGooqSignerProvider(
     "http://127.0.0.1:8080", token, 10001, guid,
     "V1_LNX_NQ_3.2.35_54395_GW_B",
 )
