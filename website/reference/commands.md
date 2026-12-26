@@ -7,10 +7,22 @@ go run ./cmd/gooq \
   -app linux-54395 \
   -session ./session.json \
   -sign-url http://127.0.0.1:8080 \
-  -sign-format lagrange-v2
+  -sign-format gooq-v1 \
+  -sign-token-file /protected/signer.token
 ```
 
-`-app` 支持 `linux`、`linux-46494`、`linux-54395`、`mac`、`mac-52194`。签名参数从环境变量（默认 `ACIDIFY_SIGN_TOKEN`）或受保护文件读取，命令行不再接受明文 token。
+`-app` 支持 `linux`、`linux-46494`、`linux-54395`、`mac`、`mac-52194`。签名 token 从环境变量（默认 `GOOQ_SIGN_TOKEN`）或受保护文件读取，不接受命令行 token。
+
+`-sign-format`：
+
+| 值 | 说明 |
+|---|---|
+| `gooq-v1` | 新 GOOQ Signer 接口格式/协议 1.0，调用 `/gooq/v1/health` 与 `/gooq/v1/sign`（默认、推荐） |
+| `compat-v2` | 旧版 V2 兼容 adapter |
+| `legacy` | 旧版兼容 adapter，已弃用 |
+| `pure` | 实验性 embedded bare-loader，仅 Linux 指定环境，真实 Session 会被拒绝 |
+
+使用 `gooq-v1` 时必须提供非空 Bearer token。
 
 ## `gooq-android`
 
@@ -20,7 +32,7 @@ go run ./cmd/gooq-android \
   -sign-url http://127.0.0.1:8080
 ```
 
-`-app` 支持 `phone`、`pad`、`harmony`。密码与 session 均为敏感数据。
+`-app` 支持 `phone`、`pad`、`harmony`；没有 session 时会交互式读取账号/密码。
 
 ## `gooq-signer`
 
@@ -33,7 +45,17 @@ go run ./cmd/gooq-signer \
   --worker-isolation
 ```
 
-`--worker-isolation` 是显式 native 实验/推荐隔离模式；默认 in-process `native` 不变。`pure` 仅用于离线研究。
+服务端提供：
+
+| 端点 | 说明 |
+|---|---|
+| `GET /gooq/v1/health` | GOOQ v1 就绪/发现（需要 Bearer） |
+| `POST /gooq/v1/sign` | GOOQ v1 新签名接口（需要 Bearer） |
+| `GET /health` | 旧版 health 兼容 |
+| `POST /api/sign/sec-sign` | 旧版 V2 兼容 |
+| `POST /` | 旧版 legacy 兼容（已弃用） |
+
+`--worker-isolation` 是 native 的隔离 worker 模式；`pure` 是显式研究范围。详细字段与行为见[接口格式](../reference/signer-interface.md)和[协议](../reference/signer-protocol.md)。
 
 ## `gooq-acceptance`
 
@@ -41,4 +63,4 @@ go run ./cmd/gooq-signer \
 go run ./cmd/gooq-acceptance -plan /protected/plan.json
 ```
 
-真实网络需要显式授权环境变量；报告会脱敏，健康检查与发送响应不等于接收端送达。
+真实账号验收必须显式授权，并使用脱敏计划/报告；合成测试不等同于接收端送达证据，仍需外部账号、接收端和管理员隔离条件。

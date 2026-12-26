@@ -1,4 +1,4 @@
-// acidify-signer serves one pinned QQ signing profile on an authenticated
+// gooq-signer serves one pinned QQ signing profile on an authenticated
 // loopback-only HTTP endpoint. It does not attach to a QQ process.
 package main
 

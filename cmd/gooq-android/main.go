@@ -1,4 +1,4 @@
-// acidify-android is a pure-protocol Android QQ client.
+// gooq-android is a pure-protocol Android QQ client.
 package main
 
 import (
@@ -34,7 +34,7 @@ func main() {
 	flag.StringVar(&config.app, "app", "phone", "Android profile: phone, pad, harmony")
 	flag.Int64Var(&config.uin, "uin", 0, "QQ number for a new session")
 	flag.StringVar(&config.password, "password", "", "password for a new session or to override the saved value")
-	flag.StringVar(&config.sessionPath, "session", "acidify-android-session.json", "Android session JSON path")
+	flag.StringVar(&config.sessionPath, "session", "gooq-android-session.json", "Android session JSON path")
 	flag.BoolVar(&config.once, "once", false, "login and then cleanly unregister instead of waiting for a signal")
 	flag.StringVar(&config.signURL, "sign-url", "", "optional Android sign service base URL")
 	flag.Parse()

@@ -19,7 +19,7 @@ service.Build 的完整 payload
 
 另一个用例直接调用真实的 `group.NewFetchGroupExtraInfoService`，所以验证不只覆盖一个伪造 signer 或固定签名返回器。`native` 仍是生产默认 backend；本次没有修改 backend 选择、失败策略、listener、QUA 或 QQ 网络默认。
 
-2026-12-17 的 scope 加固不改变上述历史观测值：pure handler 新增 `X-Acidify-Bare-Loader-Only: true`，默认三种 HTTP provider 遇到该标记会拒绝。当前复现测试使用显式 `NewBareLoader...` 构造函数继续离线差分；这些 provider 要求标记、禁止 unsigned 降级并被 `client.NewPC` 拒绝。因此这里的 provider→dispatcher→SSO 证据仍只用于离线研究，不是可恢复 QQ Session 的通用接入方式。
+2026-12-17 的 scope 加固不改变上述历史观测值：pure handler 新增 `X-Gooq-Bare-Loader-Only: true`，默认三种 HTTP provider 遇到该标记会拒绝。当前复现测试使用显式 `NewBareLoader...` 构造函数继续离线差分；这些 provider 要求标记、禁止 unsigned 降级并被 `client.NewPC` 拒绝。因此这里的 provider→dispatcher→SSO 证据仍只用于离线研究，不是可恢复 QQ Session 的通用接入方式。
 
 这是 **L2 observed-state-controlled differential evidence**。仓库内 Go 测试的 native 对照值来自此前真实 native backend 的观测记录；测试重放观测 C，而不是预测 native 时间。下文另记录了本次在隔离 Linux VM 中重新执行的真实 native↔pure 四组全链路复差。它们都不证明 QQ 当前接受签名，也不替代真实账号验收。
 

@@ -1,4 +1,4 @@
-// acidify-acceptance runs one explicitly authorized, redacted live plan.
+// gooq-acceptance runs one explicitly authorized, redacted live plan.
 package main
 
 import (

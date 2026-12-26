@@ -1,5 +1,5 @@
-// acidify-go is a pure-protocol QQ PC client. It never attaches to or injects
-// into a QQ process.
+// gooq is a pure-protocol QQ PC client. It never attaches to or injects into a
+// QQ process.
 package main
 
 import (
@@ -24,7 +24,7 @@ import (
 	"github.com/wzaidev/gooq/protocol/system"
 )
 
-const defaultSignTokenEnvironment = "ACIDIFY_SIGN_TOKEN"
+const defaultSignTokenEnvironment = "GOOQ_SIGN_TOKEN"
 
 type options struct {
 	app           string
@@ -49,7 +49,7 @@ type options struct {
 func main() {
 	var config options
 	flag.StringVar(&config.app, "app", "linux", "PC application profile: linux, linux-46494, linux-54395, mac, mac-52194")
-	flag.StringVar(&config.sessionPath, "session", "acidify-session.json", "Kotlin-compatible session JSON path")
+	flag.StringVar(&config.sessionPath, "session", "gooq-session.json", "session JSON path")
 	flag.Int64Var(&config.expectedUIN, "uin", 0, "expected QQ account UIN (required for a fresh session)")
 	flag.StringVar(&config.deviceName, "device-name", "", "fresh-session device name (existing sessions are not renamed)")
 	flag.BoolVar(&config.preload, "preload", false, "preload friends, groups and group members after login")
@@ -61,7 +61,7 @@ func main() {
 	flag.DurationVar(&config.sessionRenewalTimeout, "renewal-timeout", 0, "renewal operation timeout (default 90s)")
 	flag.DurationVar(&config.sessionVerificationTimeout, "verification-timeout", 0, "unusual-device QR confirmation timeout (default 3m)")
 	flag.StringVar(&config.signURL, "sign-url", "", "sign service URL (required by fail-closed signing)")
-	flag.StringVar(&config.signFormat, "sign-format", "lagrange-v2", "sign service format: lagrange-v2, legacy, or pure (experimental embedded backend)")
+	flag.StringVar(&config.signFormat, "sign-format", "gooq-v1", "sign service format: gooq-v1, compat-v2, legacy, or pure (experimental embedded backend)")
 	flag.StringVar(&config.signTokenEnv, "sign-token-env", defaultSignTokenEnvironment, "environment variable containing the sign service bearer token")
 	flag.StringVar(&config.signTokenFile, "sign-token-file", "", "file containing the sign service bearer token (instead of the environment)")
 	flag.Parse()
@@ -214,7 +214,14 @@ func newSignProvider(config options, info common.AppInfo, session *common.Sessio
 		return nil, err
 	}
 	switch config.signFormat {
-	case "", "lagrange-v2":
+	case "", "gooq-v1":
+		if token == "" {
+			return nil, errors.New("sign: gooq-v1 format requires a bearer token from the environment or a file")
+		}
+		return loginservice.NewDynamicSignProvider(session, expectedUIN, func(uin int64, guid string) (sign.SignProvider, error) {
+			return sign.NewGooqSignerProvider(config.signURL, token, uin, guid, qua)
+		})
+	case "compat-v2":
 		return loginservice.NewDynamicSignProvider(session, expectedUIN, func(uin int64, guid string) (sign.SignProvider, error) {
 			return sign.NewLagrangeUrlSignProvider(config.signURL, token, uin, guid, qua)
 		})
@@ -224,7 +231,7 @@ func newSignProvider(config options, info common.AppInfo, session *common.Sessio
 		}
 		return sign.NewAuthenticatedLegacySignProvider(config.signURL, token, info.CurrentVersion, qua)
 	default:
-		return nil, errors.New("sign: format must be lagrange-v2, legacy, or pure")
+		return nil, errors.New("sign: format must be gooq-v1, compat-v2, legacy, or pure")
 	}
 }
 

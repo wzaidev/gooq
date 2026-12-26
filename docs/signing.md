@@ -26,43 +26,44 @@ dispatcher := service.NewDispatcher(
 
 `-sign-url` 配置签名服务。两个 live CLI 都会在启动网络前拒绝缺失的 provider；正常登录需要签名的命令不会静默发送无签名包。PC 的 `-sign-format` 支持：
 
-- `lagrange-v2`（默认）：向 `$URL/api/sign/sec-sign` 发送 `command/seq/body/uin/guid/qua`。
+- `gooq-v1`（默认）：向 `$URL/gooq/v1/health` 与 `$URL/gooq/v1/sign` 发送 GOOQ v1 请求。
+- `compat-v2`：向 `$URL/api/sign/sec-sign` 发送兼容 V2 请求（`command/seq/body/uin/guid/qua`）。
 - `legacy`：向**完整** `-sign-url` 发送 NeoLuna 兼容的 `{cmd,seq,src}`；不会拼接额外路径。
 - `pure`（实验性内置后端）：不经过 HTTP，使用现有 `common/sign.PureSignProvider` 和 guarded `signer.OpenPure`。仅支持 `3.2.35-54395`、Linux bare-loader、空 context 和空 token/extra，不支持其他 profile、Android provider 或隐式 native/unsigned fallback。**它不是恢复 QQ Session 的通用 drop-in provider：真实或恢复 Session 的 DeviceToken/O3 状态未知，`client.NewPC` 会返回 `ErrPureSessionUnsupported`，CLI/livetest 会在网络启动前拒绝。**
 
 `pure` 不需要 `-sign-url`，提供该参数会显式报错；不会读取 bearer token。默认生产仍使用 native HTTP 后端。`-sign-format pure` 只保留显式配置识别与失败关闭，**不是可运行的登录或离线实验命令**：它会在 `client.NewPC` 返回 `ErrPureSessionUnsupported`。离线 bare-loader 研究应直接使用 `signer.OpenPure`、`common/sign.PureSignProvider` 的离线 dispatcher 测试，或下述显式 scoped HTTP 研究构造函数，不得启动真实/恢复 QQ Session。
 
-内置 provider 复用原有 service/dispatcher 的 command、sequence、完整 body、白名单和 `SsoSecureInfo` 顺序。A2/D2 是否存在都不能证明 DeviceToken 为空；公开 startup 也观察过非空 QUA extra，因此 pure 不会生成或后补 DeviceToken/extra。`SessionUnsupportedError.NoUnsignedFallback()` 使 pure 的环境、取消、无效请求、上下文和空签名错误不能被 `AllowUnsignedCompatibility` 降级为无签名发送；typed `Call` 与原始 `SendPacket` 均在发送前失败。pure HTTP handler 还会返回 `X-Acidify-Bare-Loader-Only: true`，普通 legacy/authenticated-legacy/Lagrange provider 遇到该标记会在解码或发送 SSO 前拒绝。只有显式 `NewBareLoader...` 研究构造函数允许该响应，并要求标记始终存在、所有错误不可无签名降级；这些 provider 同样会被 `client.NewPC` 拒绝。native 响应不带此标记，默认行为不变。系统隔离、非空 DeviceToken/O3、其他环境和 QQ 接受仍未验证，因此该选项目前不是生产替换或“完全可靠”声明。
+内置 provider 复用原有 service/dispatcher 的 command、sequence、完整 body、白名单和 `SsoSecureInfo` 顺序。A2/D2 是否存在都不能证明 DeviceToken 为空；公开 startup 也观察过非空 QUA extra，因此 pure 不会生成或后补 DeviceToken/extra。`SessionUnsupportedError.NoUnsignedFallback()` 使 pure 的环境、取消、无效请求、上下文和空签名错误不能被 `AllowUnsignedCompatibility` 降级为无签名发送；typed `Call` 与原始 `SendPacket` 均在发送前失败。pure HTTP handler 还会返回 `X-Gooq-Bare-Loader-Only: true`，普通 legacy/authenticated-legacy/兼容 V2 provider 遇到该标记会在解码或发送 SSO 前拒绝。只有显式 `NewBareLoader...` 研究构造函数允许该响应，并要求标记始终存在、所有错误不可无签名降级；这些 provider 同样会被 `client.NewPC` 拒绝。native 响应不带此标记，默认行为不变。系统隔离、非空 DeviceToken/O3、其他环境和 QQ 接受仍未验证，因此该选项目前不是生产替换或“完全可靠”声明。
 
 Bearer secret 只能来自环境变量或文件，不再提供 `-sign-token` 命令行参数：
 
-- `-sign-token-env`：环境变量名，默认 `ACIDIFY_SIGN_TOKEN`。
+- `-sign-token-env`：环境变量名，默认 `GOOQ_SIGN_TOKEN`。
 - `-sign-token-file`：包含 token 的文件，最多 4096 字节，首尾空白会去除。文件与环境变量不能同时配置。
 
 NeoLuna 本机 legacy signer 示例（token 文件路径仅作示例，不输出其内容）：
 
 ```powershell
-go run ./cmd/acidify-go `
+go run ./cmd/gooq `
   -app linux `
-  -session .\acidify-session.json `
+  -session .\gooq-session.json `
   -sign-format legacy `
   -sign-url http://127.0.0.1:8080/ `
   -sign-token-file .\private\signer.token
 ```
 
-Lagrange V2 使用环境变量的示例：
+旧版 V2 使用环境变量的示例：
 
 ```powershell
-$env:ACIDIFY_SIGN_TOKEN = Read-Host 'Signer token'
-go run ./cmd/acidify-go `
+$env:GOOQ_SIGN_TOKEN = Read-Host 'Signer token'
+go run ./cmd/gooq `
   -app linux `
   -sign-url https://signer.example.internal `
-  -sign-format lagrange-v2
+  -sign-format compat-v2
 ```
 
 `legacy` 必须提供非空 token。V2 的 token 可以按服务要求省略。不要把 token 写进 URL、命令行、脚本仓库或日志。
 
-仓库内的 `cmd/acidify-signer` 同时实现 authenticated legacy 与 Lagrange V2，并要求 64 个小写十六进制字符的 Bearer token、匹配 loaded profile 的 Linux QUA 和回环监听。构建、固定模块哈希、启动方式及 native 安全限制见 `local-signer.md`。
+仓库内的 `cmd/gooq-signer` 同时实现 authenticated legacy 与 旧版 V2，并要求 64 个小写十六进制字符的 Bearer token、匹配 loaded profile 的 Linux QUA 和回环监听。构建、固定模块哈希、启动方式及 native 安全限制见 `local-signer.md`。
 
 ## HTTP 契约与限制
 
@@ -82,7 +83,7 @@ go run ./cmd/acidify-go `
 
 `sign` 必须非空；`token` 和 `extra` 可以为空。非零 `code`、缺失/错误版本、错误字段大小写、null、非法十六进制、空签名及畸形 JSON 都会失败。legacy 响应上限为 64 KiB，签名输入上限为 1 MiB。
 
-### Lagrange V2
+### 旧版 V2
 
 GUID 必须是 32 个十六进制字符（16 字节），QUA 必须非空且不含控制字符。CLI 从当前 AppInfo 和 session 生成它们。响应若声明 `version`，必须与 PC QUA 对应的协议版本一致；服务端 `message`、响应体和底层 URL 错误不会原样进入公开错误，避免泄漏 token、GUID、QUA 或私有响应内容。
 

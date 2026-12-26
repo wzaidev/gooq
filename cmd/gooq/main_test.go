@@ -66,9 +66,9 @@ func TestSignProviderSecretSourcesAndFormats(t *testing.T) {
 	info := common.AppInfoLinux39038
 
 	t.Run("legacy token from environment", func(t *testing.T) {
-		t.Setenv("ACIDIFY_TEST_SIGN_TOKEN", "private-environment-token")
+		t.Setenv("GOOQ_TEST_SIGN_TOKEN", "private-environment-token")
 		provider, err := newSignProvider(options{
-			signURL: "https://example.com/sign", signFormat: "legacy", signTokenEnv: "ACIDIFY_TEST_SIGN_TOKEN",
+			signURL: "https://example.com/sign", signFormat: "legacy", signTokenEnv: "GOOQ_TEST_SIGN_TOKEN",
 		}, info, session)
 		if err != nil {
 			t.Fatal(err)
@@ -78,8 +78,22 @@ func TestSignProviderSecretSourcesAndFormats(t *testing.T) {
 		}
 	})
 
-	t.Run("Lagrange token from file", func(t *testing.T) {
-		const unsetEnvironment = "ACIDIFY_TEST_DEFINITELY_UNSET_SIGN_TOKEN"
+	t.Run("GOOQ v1 format uses new provider", func(t *testing.T) {
+		t.Setenv("GOOQ_TEST_SIGN_TOKEN", "private-environment-token")
+		provider, err := newSignProvider(options{
+			signURL: "https://example.com", signFormat: "gooq-v1",
+			signTokenEnv: "GOOQ_TEST_SIGN_TOKEN",
+		}, info, session)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, ok := provider.(*loginservice.DynamicSignProvider); !ok {
+			t.Fatalf("provider = %T, want dynamic GOOQ v1", provider)
+		}
+	})
+
+	t.Run("compat V2 token from file", func(t *testing.T) {
+		const unsetEnvironment = "GOOQ_TEST_DEFINITELY_UNSET_SIGN_TOKEN"
 		old, present := os.LookupEnv(unsetEnvironment)
 		if err := os.Unsetenv(unsetEnvironment); err != nil {
 			t.Fatal(err)
@@ -96,21 +110,21 @@ func TestSignProviderSecretSourcesAndFormats(t *testing.T) {
 			t.Fatal(err)
 		}
 		provider, err := newSignProvider(options{
-			signURL: "https://example.com", signFormat: "lagrange-v2",
+			signURL: "https://example.com", signFormat: "compat-v2",
 			signTokenEnv: unsetEnvironment, signTokenFile: path,
 		}, info, session)
 		if err != nil {
 			t.Fatal(err)
 		}
 		if _, ok := provider.(*loginservice.DynamicSignProvider); !ok {
-			t.Fatalf("provider = %T, want dynamic Lagrange V2", provider)
+			t.Fatalf("provider = %T, want dynamic compat V2", provider)
 		}
 	})
 
 	t.Run("legacy requires token", func(t *testing.T) {
-		t.Setenv("ACIDIFY_TEST_EMPTY_SIGN_TOKEN", "")
+		t.Setenv("GOOQ_TEST_EMPTY_SIGN_TOKEN", "")
 		provider, err := newSignProvider(options{
-			signURL: "https://example.com/sign", signFormat: "legacy", signTokenEnv: "ACIDIFY_TEST_EMPTY_SIGN_TOKEN",
+			signURL: "https://example.com/sign", signFormat: "legacy", signTokenEnv: "GOOQ_TEST_EMPTY_SIGN_TOKEN",
 		}, info, session)
 		if err == nil || provider != nil {
 			t.Fatalf("provider = %T, %v; want missing-token error", provider, err)
@@ -118,12 +132,12 @@ func TestSignProviderSecretSourcesAndFormats(t *testing.T) {
 	})
 
 	t.Run("conflicting sources are redacted", func(t *testing.T) {
-		t.Setenv("ACIDIFY_TEST_CONFLICT_SIGN_TOKEN", "private-environment-token")
+		t.Setenv("GOOQ_TEST_CONFLICT_SIGN_TOKEN", "private-environment-token")
 		path := filepath.Join(t.TempDir(), "signer.token")
 		if err := os.WriteFile(path, []byte("private-file-token"), 0o600); err != nil {
 			t.Fatal(err)
 		}
-		_, err := loadSignToken(options{signTokenEnv: "ACIDIFY_TEST_CONFLICT_SIGN_TOKEN", signTokenFile: path})
+		_, err := loadSignToken(options{signTokenEnv: "GOOQ_TEST_CONFLICT_SIGN_TOKEN", signTokenFile: path})
 		if err == nil || strings.Contains(err.Error(), "private-") {
 			t.Fatalf("error = %v, want redacted source conflict", err)
 		}
@@ -201,7 +215,7 @@ func TestFreshDevicePolicyDoesNotRenameExistingSession(t *testing.T) {
 	if fresh.DeviceName != "Custom-Device" {
 		t.Fatalf("fresh device name = %q", fresh.DeviceName)
 	}
-	fresh.DeviceName = "Lagrange-Legacy"
+	fresh.DeviceName = "Legacy-Device"
 	if err := saveSession(path, fresh); err != nil {
 		t.Fatal(err)
 	}
@@ -209,7 +223,7 @@ func TestFreshDevicePolicyDoesNotRenameExistingSession(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if loaded.DeviceName != "Lagrange-Legacy" {
+	if loaded.DeviceName != "Legacy-Device" {
 		t.Fatalf("existing device was renamed: %q", loaded.DeviceName)
 	}
 }
