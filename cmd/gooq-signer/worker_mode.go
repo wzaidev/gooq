@@ -15,14 +15,8 @@ func runInternalWorker(config options, input io.Reader, output io.Writer) error 
 	if config.directory == "" {
 		return errors.New("signer: isolated worker requires -directory")
 	}
-	if config.backend != "" && config.backend != backendNative {
-		return errors.New("signer: isolated worker supports only the native backend")
-	}
 	if config.listen != signer.DefaultListenAddress && config.listen != "" {
 		return errors.New("signer: isolated worker must not configure a listener")
-	}
-	if config.entropyFile != "" || config.timeFile != "" {
-		return errors.New("signer: isolated worker does not accept fixture options")
 	}
 	if config.tokenFile != "" {
 		return errors.New("signer: isolated worker must not receive a client token file")

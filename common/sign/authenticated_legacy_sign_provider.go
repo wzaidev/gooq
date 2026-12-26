@@ -37,7 +37,6 @@ type AuthenticatedLegacySignProvider struct {
 	protocolVersion string
 	qua             string
 	client          *http.Client
-	bareLoaderOnly  bool
 }
 
 var _ SignProvider = (*AuthenticatedLegacySignProvider)(nil)
@@ -71,33 +70,12 @@ func NewAuthenticatedLegacySignProvider(rawURL, token, protocolVersion, qua stri
 	}, nil
 }
 
-// NewBareLoaderAuthenticatedLegacySignProvider constructs an explicitly offline
-// research provider. It requires the pure scope header, forbids unsigned
-// fallback and is rejected by client.NewPC.
-func NewBareLoaderAuthenticatedLegacySignProvider(rawURL, token, protocolVersion, qua string, clients ...*http.Client) (*AuthenticatedLegacySignProvider, error) {
-	provider, err := NewAuthenticatedLegacySignProvider(rawURL, token, protocolVersion, qua, clients...)
-	if err != nil {
-		return nil, err
-	}
-	provider.bareLoaderOnly = true
-	return provider, nil
-}
-
-// BareLoaderOnly reports the immutable construction-time session restriction.
-func (p *AuthenticatedLegacySignProvider) BareLoaderOnly() bool {
-	return p != nil && p.bareLoaderOnly
-}
-
 // Sign signs whitelisted commands for the QUA's PC platform. A command outside
 // the platform whitelist returns (nil, nil), which is an explicit
 // unsigned-by-policy result. Unknown QUA platforms fail closed by requesting a
 // signature for every command.
 func (p *AuthenticatedLegacySignProvider) Sign(ctx context.Context, cmd string, seq int32, src []byte) (*SignResult, error) {
-	result, err := p.sign(ctx, cmd, seq, src)
-	if p.bareLoaderOnly && err != nil {
-		return nil, &SessionUnsupportedError{Cause: err}
-	}
-	return result, err
+	return p.sign(ctx, cmd, seq, src)
 }
 
 func (p *AuthenticatedLegacySignProvider) sign(ctx context.Context, cmd string, seq int32, src []byte) (*SignResult, error) {
@@ -129,9 +107,6 @@ func (p *AuthenticatedLegacySignProvider) sign(ctx context.Context, cmd string, 
 		return nil, signRequestError(ctx, err)
 	}
 	defer resp.Body.Close()
-	if err := validateBareLoaderHTTPResponse(resp, p.bareLoaderOnly); err != nil {
-		return nil, err
-	}
 	if resp.StatusCode >= 300 && resp.StatusCode < 400 {
 		return nil, ErrRedirect
 	}

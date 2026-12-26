@@ -38,15 +38,11 @@ func TestParsePlanAndOneVariableExperiment(t *testing.T) {
 	}
 }
 
-func TestPlanPureSignerNeedsNoURLToken(t *testing.T) {
+func TestPlanRejectsPureSignerKind(t *testing.T) {
 	plan := validPlan(t)
-	plan.Signer = SignerPlan{Kind: SignerPure}
-	if err := plan.Validate(); err != nil {
-		t.Fatalf("pure plan was rejected: %v", err)
-	}
-	plan.Signer.URLEnv = "SIGNER_URL"
+	plan.Signer = SignerPlan{Kind: "pure"}
 	if err := plan.Validate(); err == nil {
-		t.Fatal("pure plan accepted an unused signer URL")
+		t.Fatal("pure signer kind was accepted after removal")
 	}
 }
 

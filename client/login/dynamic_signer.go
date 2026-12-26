@@ -59,8 +59,5 @@ func (p *DynamicSignProvider) Sign(ctx context.Context, command string, sequence
 	if provider == nil {
 		return nil, errors.New("login: dynamic signer factory returned a nil provider")
 	}
-	if scoped, ok := provider.(interface{ BareLoaderOnly() bool }); ok && scoped.BareLoaderOnly() {
-		return nil, sign.ErrPureSessionUnsupported
-	}
 	return provider.Sign(ctx, command, sequence, body)
 }

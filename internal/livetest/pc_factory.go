@@ -114,13 +114,6 @@ func (f *PCFactory) signProvider(plan Plan, session *common.SessionStore, httpCl
 	if err != nil {
 		return nil, errors.New("livetest: cannot derive signer QUA")
 	}
-	if plan.Signer.Kind == SignerPure {
-		provider, err := sign.NewPureSignProvider(plan.AppInfo.CurrentVersion, qua)
-		if err != nil {
-			return nil, err
-		}
-		return provider, nil
-	}
 	rawURL := envValue(f.LookupEnv, plan.Signer.URLEnv)
 	if rawURL == "" {
 		return nil, errors.New("livetest: signer URL environment variable is empty")

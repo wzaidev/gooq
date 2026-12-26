@@ -16,10 +16,6 @@ import (
 )
 
 const (
-	// BareLoaderOnlyHeader prevents first-party HTTP clients from mistaking a
-	// scoped pure response for a general QQ Session signature.
-	BareLoaderOnlyHeader = "X-Gooq-Bare-Loader-Only"
-
 	// MaxSourceBytes is the maximum decoded packet size accepted by either API.
 	MaxSourceBytes = 1 << 20
 	// MaxRequestBody bounds the encoded JSON request, including hexadecimal.
@@ -33,7 +29,7 @@ type handler struct {
 	expectedAuth string
 }
 
-// NewHandler constructs the strict legacy and Lagrange V2 HTTP API. The token
+// NewHandler constructs the strict GOOQ v1, legacy and V2 HTTP API. The token
 // must be exactly 64 lowercase hexadecimal characters. Backend errors and
 // request contents are never logged or copied into HTTP errors.
 func NewHandler(backend Backend, token string) (http.Handler, error) {
@@ -50,9 +46,6 @@ func NewHandler(backend Backend, token string) (http.Handler, error) {
 }
 
 func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	if backend, ok := h.backend.(interface{ BareLoaderOnly() bool }); ok && backend.BareLoaderOnly() {
-		w.Header().Set(BareLoaderOnlyHeader, "true")
-	}
 	v1Route := strings.HasPrefix(r.URL.Path, "/gooq/v1/")
 	if !h.authenticated(r) {
 		if v1Route {

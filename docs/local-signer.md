@@ -1,8 +1,8 @@
 # Local signer (`cmd/gooq-signer`)
 
-`acidify-signer` is an independent loopback HTTP service. Its default and production backend is `native`: it loads an unchanged, hash-checked `wrapper.node` **in its own process** through the NeoLuna native shim. It does not attach to, inject into, or inspect a running QQ process. An opt-in `pure` backend uses the fixed-profile bare-loader described below; it is not the production default and is not an automatic fallback for native initialization.
+`gooq-signer` is an independent loopback HTTP service. It has one backend, `native`: it loads an unchanged, hash-checked `wrapper.node` **in its own process** (or in an isolated native worker with `--worker-isolation`) through the NeoLuna native shim. It does not attach to, inject into, or inspect a running QQ process. Pure/bare-loader signing has been removed; there is no alternative signing mode or fallback.
 
-Neither backend can prove that QQ will accept the returned bytes. `/health` therefore always reports:
+The backend cannot prove that QQ will accept the returned bytes. Health therefore always reports:
 
 ```json
 "signature_validity":"NOT_VERIFIED_WITH_QQ"
@@ -20,7 +20,7 @@ The `native` backend supports three pinned module profiles:
 | `3.2.35-54395` | `0x6856284` | `dc5209e20002735e31a20c9cded0a807d1db4779277dec66c9221ea28a870328` |
 | `3.2.36-55123` | `0x69225AC` | `9587c669adbfc5e785bdc4c5eed063ff4c19833dad2558afac88410f84d3a973` |
 
-`3.2.36-55123` was added from the official `linuxqq_3.2.36-55123_amd64.deb` (package SHA-256 `92336673431dee3a06f5bb5143bac0127617515c10383e712791106ad3314a9f`). The module entry was independently found by the pattern detector and the reference table at `0x69225AC`. The default version and the pure-only `3.2.35-54395` scope are unchanged; existing sessions must explicitly select the newer profile.
+`3.2.36-55123` was added from the official `linuxqq_3.2.36-55123_amd64.deb` (package SHA-256 `92336673431dee3a06f5bb5143bac0127617515c10383e712791106ad3314a9f`). The module entry was independently found by the pattern detector and the reference table at `0x69225AC`. The default version remains `3.2.19-39038`; existing sessions must explicitly select another pinned profile.
 
 Both profiles require these exact dependency SHA-256 values:
 
@@ -53,15 +53,7 @@ The required manifest declarations are shown below. Additional provenance fields
 }
 ```
 
-`signer.VerifyModule` performs manifest parsing and streaming SHA-256 verification in pure Go. Profile selection comes from the manifest, or from an explicit matching `--version`; it is never inferred from module bytes. The version, exact offset string, declared hashes, actual module hash, dependency declarations, and actual dependency hashes must all match. Verification finishes before the first `dlopen`.
-
-### Pure bare-loader boundary
-
-The opt-in `--backend pure` backend supports **only** `--version 3.2.35-54395`. The version is mandatory: an omitted version, `3.2.19-39038`, and every other value are rejected. Pure mode does not use `--directory`, `module.json`, `LD_LIBRARY_PATH`, or the native module initialization path.
-
-The bare-loader returns the signature with **empty `token` and `extra` byte strings**. This applies to legacy `value.token`/`value.extra` and 旧版 V2 `value.sec_token`/`value.sec_extra`; empty fields are part of the result shape, not evidence that a response is missing or that QQ accepted it.
-
-Pure support is fail-closed. If `signer.OpenPure` is unavailable or initialization fails, startup returns the error before readiness; it never retries through `native`, returns an unsigned value, or synthesizes a token/extra. There is no automatic fallback in either direction. The pure backend has not passed real QQ acceptance testing, remains `NOT_VERIFIED_WITH_QQ`, and must not replace the default `native` backend in production on the basis of offline tests alone.
+`signer.VerifyModule` performs manifest parsing and streaming SHA-256 verification in Go. Profile selection comes from the manifest, or from an explicit matching `--version`; it is never inferred from module bytes. The version, exact offset string, declared hashes, actual module hash, dependency declarations, and actual dependency hashes must all match. Verification finishes before the first `dlopen`.
 
 ## Build prerequisites
 
@@ -75,15 +67,15 @@ CGO_ENABLED=1 go build -trimpath -o acidify-signer ./cmd/gooq-signer
 
 Cross-compiling the native variant also requires a Linux x86-64 C cross-toolchain (setting only `GOOS=linux` is not sufficient). Non-Linux, non-x86-64, and `CGO_ENABLED=0` builds retain the strict HTTP/stub-test code but `signer.OpenNative` returns `*signer.UnsupportedError`, matching `signer.ErrUnsupported`. They never return a synthetic signature.
 
-Including pure backend support does not select it: `--backend native` remains the default. On a target where `signer.OpenPure` reports that the bare-loader is unsupported, startup fails closed; the command does not silently use native or change the HTTP result.
+Only the native backend exists. On targets where `signer.OpenNative` is unsupported, startup fails closed; it never returns a synthetic signature or changes the HTTP result.
 
-### Experimental isolated worker for native
+### Isolated worker for native
 
-`--worker-isolation` is an explicit opt-in for the `native` backend; it is not the default and is rejected with `pure`. The parent verifies module/dependencies without `dlopen`, then re-executes the **same executable** with hidden `--internal-worker` so process identity/environment stay as close as possible to the verified native environment. Only the child opens the official module. The child receives no client token and no listener. On Linux it uses dedicated inherited pipes (child fd3 request, fd4 response); the official module writes hexadecimal debug data to stdout, so child stdout/stderr are sent to `/dev/null` and are never part of IPC. Client HTTP/JSON and authentication remain in the parent. Non-Linux offline fake tests use standard pipes only within the test process boundary.
+`--worker-isolation` is an explicit opt-in for the native backend; it is not the default. The parent verifies module/dependencies without `dlopen`, then re-executes the **same executable** with hidden `--internal-worker` so process identity/environment stay as close as possible to the verified native environment. Only the child opens the official module. The child receives no client token and no listener. On Linux it uses dedicated inherited pipes (child fd3 request, fd4 response); the official module writes hexadecimal debug data to stdout, so child stdout/stderr are sent to `/dev/null` and are never part of IPC. Client HTTP/JSON and authentication remain in the parent. Non-Linux offline fake tests use standard pipes only within the test process boundary.
 
 Calls remain one-at-a-time because the pinned module has process-global state. Admission is bounded (default 2 = one active plus one queued, configurable `MaxPending` 1–64); excess callers fail immediately with `ErrWorkerBusy` without sending. A request queued and canceled/closed before send is a definite pre-start failure. Once frame writing begins, any worker crash, protocol loss, signing failure, timeout or cancellation returns `WorkerAmbiguousError` (also matching `ErrSignatureUnavailable`) and retires that worker generation. It is never retried. Only later, new calls may start a fresh generation. `Close` kills/reaps the current worker. `WorkerStats` exposes only bounded counters and symbolic outcomes, never commands, bodies, signatures or raw backend errors.
 
-HTTP maps definite pre-send worker states to retryable 503 (`SIGNER_BUSY` for full admission, `SIGNER_UNAVAILABLE` for closed/unavailable startup) while post-send worker ambiguity stays under the generic 400 `SIGNING_REQUEST_REJECTED`, so it is not advertised as safe automatic retry. Worker-mode child rejects `-token-file`, fixture flags, listener and pure backend.
+On `/gooq/v1/sign`, definite pre-send worker states map to retryable `503` (`SIGNER_BUSY` for full admission, `SIGNER_UNAVAILABLE` for closed/unavailable startup) while post-send worker ambiguity (`WorkerAmbiguousError`, including wrapped cancellation/timeout) maps to `500 SIGNER_OUTCOME_UNKNOWN` with `delivery:"unknown"`, never pre-send `408`. Legacy routes keep their generic rejection contract and do not advertise v1 retry semantics. Worker-mode child rejects `-token-file` and listener options.
 
 Windows subprocess-fake tests cover warm reuse, strict HTTP integration, crash without replay, timeout, backend failure, bad READY identity, startup crash, canceled queue, bounded busy rejection, queued/active Close, Close during a call, idle-death detection and HTTP 503/generic-400 mapping.
 
@@ -117,34 +109,17 @@ sudo -u acidify-signer env \
     --version 3.2.19-39038
 ```
 
-For `native`, `--version` can be omitted to select the version declared by `module.json`; its `--directory` requirement is unchanged. Omitting `--backend` selects `native`, and the checked-in `docs/acidify-signer.service` deliberately retains this production default.
-
-The fixed-profile pure bare-loader is explicitly opt-in and needs no module directory. It remains experimental and emulates only the fixed external-caller/NonQQ/zero-reserved environment state; it is not a general native replacement:
-
-```sh
-sudo -u acidify-signer \
-  /opt/acidify-signer/acidify-signer \
-    --backend pure \
-    --version 3.2.35-54395 \
-    --token-file /etc/acidify-signer.token \
-    --listen 127.0.0.1:8080
-```
-
-Default pure construction is guarded to Linux, permits one initialization attempt per OS process, reads exactly 16 bytes once from `crypto/rand.Reader`, and calls `time.Now()` once per valid signing request. Known native environment contradictions fail closed before readiness and again before the clock/class transition: exact `qq` comm, a `wrapper.node` executable/caller path, known maps modifiers, a 12-digit hexadecimal hostname, and detected container markers/runtimes. Every failure is latched for the backend lifetime: unloading a DSO or restoring a benign hostname does not re-enable signing, because native workers can retain the modified flags/reserved. A fresh process is required. The maps needle is the observed `frida-agent`, not the broader `frida` substring that would incorrectly reject `friday.so`. Late introduction of a known modifier is also rejected and latched even when a particular native run happened to retain baseline output; this is an intentional availability tradeoff because future worker consumption is not closed, not a claim of dynamic native equivalence. This is a conservative guard over known R7/R7-followup cases, not a claim that every native environment worker, asynchronous transition, or future environment is equivalent. Other platforms must use explicitly virtual fixture constructors for offline research rather than silently skipping these checks.
-
-Normal binaries do **not** register deterministic fixture flags. Build a separate research executable with `go build -tags purefixtures ./cmd/gooq-signer` to enable `--entropy-file /path/to/fixed.bin` and `--time-file /path/to/unix-ns.txt`. The entropy file is read exactly 16 bytes once and closed immediately after construction. The time file must be a regular file containing one nonnegative decimal Unix-nanosecond value, is read with a 65-byte hard cap on every signing call, and is never a native-time prediction. These fixture constructors represent independent virtual research processes and bypass the runtime environment guard; they must not be presented as default-process or environment-attestation evidence. Native always rejects fixture options.
-
-Do not deploy this pure example as a production replacement or connect it to a real/resumed QQ Session. It is a bare-loader research service only. Backend selection is validated before token loading or backend initialization. Token-file validation, listener validation, and the loopback restriction are the same for both backends. The live CLI's ordinary legacy/兼容 V2 providers reject the pure scope marker; offline research must use the explicit bare-loader provider constructors described below, which `client.NewPC` also rejects.
+`--version` can be omitted to select the version declared by `module.json`; `--directory` is always required. The checked-in `docs/acidify-signer.service` runs this native-only service. Pure/bare-loader backend, fixture flags, `-tags purefixtures` and scope headers have been removed.
 
 The default listener is `127.0.0.1:8080`. `--listen` may select another port or a literal IPv6 loopback address such as `[::1]:8080`; hostnames, wildcard addresses, LAN addresses, and public addresses are rejected.
 
-Startup prints only a JSON readiness event, profile version, and module hash. In pure mode, `version` and `module_sha256` identify the pinned algorithm profile; they do not claim that the corresponding module bytes were loaded or verified. Startup does not print the token, listen credentials, native packets, or signature values. A verification/initialization failure in either backend prevents the listener and readiness event from being established. An unsupported pure profile or failed pure initialization fails closed rather than falling back to native.
+Startup prints only a JSON readiness event, profile version, and module hash. Startup does not print the token, listen credentials, native packets, or signature values. A verification/initialization failure prevents the listener and readiness event from being established; there is no fallback to another backend.
 
-One process has one default backend initialization attempt and one profile. A failed initialization or a profile/backend change requires a new process. Calls through either default backend are serialized. Pure admits at most 32 active/queued calls, supports cancellation while waiting for its gate, and checks cancellation again after acquiring the gate but before reading the clock or advancing class. Cancellation after computation has begun does not fabricate a rollback or a known native outcome. Native third-party calls remain non-interruptible. This matches the shim's process-global entry point and output state without exposing independent default pure entropy/counter instances in one OS process.
+One process has one native initialization attempt and one profile. A failed initialization or a profile change requires a new process. Calls are serialized. Isolated worker mode adds bounded admission and generation fencing; native third-party calls remain non-interruptible.
 
 ## Client configuration
 
-For the default native backend, the existing providers and response contract are unchanged. Pure HTTP responses additionally carry `X-Gooq-Bare-Loader-Only: true`. Default `UrlSignProvider`, `AuthenticatedLegacySignProvider` and `LagrangeUrlSignProvider` reject this marker with `ErrPureSessionUnsupported`. Offline differential tests must explicitly select `NewBareLoaderUrlSignProvider`, `NewBareLoaderAuthenticatedLegacySignProvider` or `NewBareLoaderLagrangeUrlSignProvider`: these constructors require the marker, make all signing/transport errors non-downgradable, and expose `BareLoaderOnly() = true`, so they cannot be composed into a real `PCClient`. The marker is not cryptographic attestation and cannot identify an unreachable arbitrary third-party endpoint or survive a marker-stripping intermediary; explicit backend selection, direct trusted loopback and strict live policy remain necessary.
+The new v1 client is `sign.NewGooqSignerProvider` (CLI `-sign-format gooq-v1`, the default). Legacy adapters remain available only for older clients. All providers use the same native backend; no research/bare-loader provider constructors or scope headers exist.
 
 Authenticated legacy (`POST /`):
 
@@ -157,11 +132,9 @@ go run ./cmd/gooq `
   -sign-token-file C:\private\signer.token
 ```
 
-旧版 V2 (`POST /api/sign/sec-sign`) uses the same token file configuration with `-sign-format compat-v2` and the base URL `http://127.0.0.1:8080`. Select `-app linux-54395` when running the native `3.2.35-54395` profile with either API; the historical `-app linux` alias selects 39038 and does not match this module. The QUA must identify the loaded Linux profile; a V2 request for another version or a Windows/Mac QUA is rejected before backend code runs. These live CLI examples are native-only: pure scoped HTTP and live `PCClient` composition are deliberately incompatible.
+旧版 V2 (`POST /api/sign/sec-sign`) uses the same token file configuration with `-sign-format compat-v2` and the base URL `http://127.0.0.1:8080`. Select `-app linux-54395` when running the native `3.2.35-54395` profile with either API; the historical `-app linux` alias selects 39038 and does not match this module. The QUA must identify the loaded Linux profile; a V2 request for another version or a Windows/Mac QUA is rejected before backend code runs. GOOQ v1 clients use `/gooq/v1/health` and `/gooq/v1/sign`; see `spec/signer/` for the standard.
 
-For the pure bare-loader, empty token/extra values are expected and remain explicit empty hexadecimal strings in both API response shapes. Backend selection does not add a `backend` JSON field or change the readiness event, health/signing JSON shapes, or error bodies; it adds only the bare-loader response header described above. Pure `/health` performs an active bounded readiness check as described below; native retains its legacy health behavior and emits no scope header.
-
-Authenticated health check:
+Authenticated legacy health check (`GET /gooq/v1/health` is the v1 health endpoint):
 
 ```http
 GET /health
@@ -174,7 +147,7 @@ A successful response has this shape:
 {"ready":true,"version":"3.2.19-39038","module_sha256":"129a5f92575a3ca86e00e03359df48abb40357234f67813bf5cfb1113022068b","signature_validity":"NOT_VERIFIED_WITH_QQ"}
 ```
 
-For pure, `/health` has a two-second bound, enters the same bounded gate used for signing, and rechecks the current environment and internal readiness without reading the signing clock, advancing class, or generating a signature. Overload, gate timeout, unsupported environment, or missing internal implementation returns HTTP 503 with the same JSON shape and `"ready":false`. Queue/time-file recovery can return it to HTTP 200; an environment failure remains latched until a fresh process even if the visible hostname/maps recover. A `purefixtures` time-file has a separate side-effect-free readiness callback, so deleting or corrupting it also produces 503 and restoring it produces 200 without consuming the observed signing-time sequence. Native retains the legacy health response because its third-party call cannot be interrupted safely. Neither response attests native authenticity, QQ acceptance, or future readiness.
+Legacy `/health` reports readiness and module identity only. In isolated worker mode, readiness may start/verify an idle worker and is bounded; failure returns HTTP 503 with the same JSON shape and `"ready":false`. `/gooq/v1/health` adds `protocol`, `interface`, `limits`, and `capabilities` and is the discovery endpoint for the new standard. Neither response attests QQ acceptance or future readiness.
 
 Do not place the bearer token in a URL, repository, service log, or persistent shell history. Keep the HTTP service on loopback. If another host needs it, use a separately secured SSH/VPN tunnel rather than changing the listener to a non-loopback address.
 
@@ -184,9 +157,11 @@ All endpoints, including `/health`, require one exact `Authorization: Bearer <to
 
 | Endpoint | Exact request fields | Success value |
 | --- | --- | --- |
+| `POST /gooq/v1/sign` | `protocol`, `request_id`, `profile`, `client{uin,guid,qua}`, `packet{command,sequence,body_hex}` | v1 signed envelope; see `spec/signer/gooq-signer-interface-v1.md` |
+| `GET /gooq/v1/health` | none | v1 health document with `protocol`, `interface`, `ready`, `profile`, `limits`, `capabilities` |
 | `POST /` | `cmd`, `seq`, `src` | `version`, `value.sign/token/extra` |
 | `POST /api/sign/sec-sign` | `command`, `seq`, `body`, `uin`, `guid`, `qua` | `code:0`, `message:"ok"`, `value.sec_sign/sec_token/sec_extra`, matching `version` |
-| `GET /health` | none | readiness and module identity, not QQ validation |
+| `GET /health` | none | legacy readiness and module identity, not QQ validation |
 
 Both signing APIs enforce:
 
@@ -197,13 +172,13 @@ Both signing APIs enforce:
 - Command length 1–256 ASCII bytes, limited to letters, digits, `_`, `.`, and `-`.
 - V2 `uin` as a nonnegative int64, `guid` as exactly 16 bytes of hexadecimal, and a Linux QUA whose version exactly matches the loaded profile.
 
-Malformed requests, transport violations, version mismatches, canceled requests, and backend signing failures return a generic JSON error without request or backend details:
+The v1 endpoints return the structured GOOQ error envelope (`code/category/retryable/delivery`, with `SIGNER_OUTCOME_UNKNOWN` on post-send ambiguity). Legacy endpoints keep their generic JSON error without request or backend details:
 
 ```json
 {"error":"SIGNING_REQUEST_REJECTED"}
 ```
 
-Authentication and routing errors use `UNAUTHORIZED` and `NOT_FOUND`. Error responses are JSON with `Cache-Control: no-store` and `X-Content-Type-Options: nosniff`. Successful responses are also marked `no-store`. Request bytes and returned signature bytes are never logged.
+Authentication and routing errors use `UNAUTHORIZED` and `NOT_FOUND` (as v1 envelopes on `/gooq/v1/*`). Error responses are JSON with `Cache-Control: no-store` and `X-Content-Type-Options: nosniff`. Successful responses are also marked `no-store`. Request bytes and returned signature bytes are never logged.
 
 The command limits request headers to 16 KiB, header reads to 5 seconds, request reads to 10 seconds, and keep-alive idle time to 30 seconds. Backend output fields are at most 255 bytes each and the signature must be nonempty.
 
@@ -214,10 +189,9 @@ The command limits request headers to 16 KiB, header reads to 5 seconds, request
 - A pinned hash identifies bytes; it is not a security audit of those bytes. Native code can crash or hang the signer process. Go contexts and HTTP timeouts cannot safely interrupt an in-progress native call. Run under a dedicated account with filesystem, network, process, and memory sandboxing; do not run it as root.
 - Native calls are serialized, so one stuck call blocks later signing requests. Shutdown cannot guarantee recovery from a stuck third-party module; supervisor intervention may be required. Native accepted-mid-computation failure/counter atomicity is UNKNOWN: never assume the counter did not advance and automatically retry after a native error, crash, or timeout. Consume native output only after a complete `0x300` buffer is returned normally; a crash or partial buffer is not a successful result.
 - The HTTP tests use a strict stub backend and real Acidify legacy/兼容 V2 providers. They validate contracts, bounds, authentication, and failure behavior without pretending to execute backend code or obtain QQ acceptance.
-- Actual native deployment still requires the official files, a Linux x86-64 cgo build/run, and native initialization. Pure deployment instead requires an explicitly supported `3.2.35-54395` bare-loader build. Both require independent QQ login/message acceptance tests. A successful stub test, bare-loader signature, or `/health` response is not evidence that QQ accepts a generated signature.
-- Production remains on the default native backend. Selecting pure is a deliberate experimental deployment decision, never an error-recovery mechanism; do not configure a supervisor or proxy to turn a pure/native failure into an unsigned request.
-- R7 native records contain deterministic pure counterexamples when comm, caller, maps, hostname, or container state differs. The default pure environment guard rejects the tested cases, but passing it is only a necessary scoped check, not a proof of all environment branches. `/health` still does not attest backend authenticity, entropy, clock, environment, or QQ acceptance.
-- Pure's MD5 input, second-independent C, sequence independence, public fixed expanded key/IV, data-dependent RC4/Twofish/CRC tables, and Go memory lifetime are inherited or implementation-specific risks. Do not use a signature as a collision-resistant body commitment, an anti-replay token, or proof of secret entropy. Strict constant-time and secure erasure are not claimed.
+- Actual native deployment requires the official files, a Linux x86-64 cgo build/run, and native initialization. It also requires independent QQ login/message acceptance tests. A successful stub test, synthetic local signature, or `/health` response is not evidence that QQ accepts a generated signature.
+- Production uses only the native backend. There is no pure/experimental backend or unsigned fallback; do not configure a supervisor or proxy to turn a backend failure into an unsigned request.
+- `/health` or `/gooq/v1/health` does not attest QQ acceptance. Do not use a signature as a collision-resistant body commitment, an anti-replay token, or proof of secret entropy.
 - The checked-in systemd unit now includes `LimitCORE=0`, `MemorySwapMax=0`, localhost-only IP filtering, and `GOTRACEBACK=none`. `MemorySwapMax` requires cgroup v2. These text directives must be verified against the running service (`/proc/<pid>/limits`, `VmSwap`, cgroup `memory.swap.max`, actual egress and ptrace policy) after deployment; their presence is not runtime proof, and the historical deployed unit has not been changed by this repository edit.
 
 ## Verified Debian 13 deployment (2026-12-11)

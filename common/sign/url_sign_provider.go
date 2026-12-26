@@ -15,9 +15,8 @@ import (
 //
 // Deprecated: use LagrangeUrlSignProvider for the Lagrange V2 Sign API.
 type UrlSignProvider struct {
-	signURL        *url.URL
-	client         *http.Client
-	bareLoaderOnly bool
+	signURL *url.URL
+	client  *http.Client
 }
 
 var _ SignProvider = (*UrlSignProvider)(nil)
@@ -37,29 +36,10 @@ func NewUrlSignProvider(rawURL string, clients ...*http.Client) (*UrlSignProvide
 	return &UrlSignProvider{signURL: signURL, client: client}, nil
 }
 
-// NewBareLoaderUrlSignProvider constructs an explicitly offline research
-// provider. It requires the pure scope header, forbids unsigned fallback and is
-// rejected by client.NewPC; it is not a general QQ Session provider.
-func NewBareLoaderUrlSignProvider(rawURL string, clients ...*http.Client) (*UrlSignProvider, error) {
-	provider, err := NewUrlSignProvider(rawURL, clients...)
-	if err != nil {
-		return nil, err
-	}
-	provider.bareLoaderOnly = true
-	return provider, nil
-}
-
-// BareLoaderOnly reports the immutable construction-time session restriction.
-func (p *UrlSignProvider) BareLoaderOnly() bool { return p != nil && p.bareLoaderOnly }
-
 // Sign signs a command through the configured legacy endpoint. Commands outside
 // the Linux whitelist return (nil, nil) without making an HTTP request.
 func (p *UrlSignProvider) Sign(ctx context.Context, cmd string, seq int32, src []byte) (*SignResult, error) {
-	result, err := p.sign(ctx, cmd, seq, src)
-	if p.bareLoaderOnly && err != nil {
-		return nil, &SessionUnsupportedError{Cause: err}
-	}
-	return result, err
+	return p.sign(ctx, cmd, seq, src)
 }
 
 func (p *UrlSignProvider) sign(ctx context.Context, cmd string, seq int32, src []byte) (*SignResult, error) {
@@ -89,9 +69,6 @@ func (p *UrlSignProvider) sign(ctx context.Context, cmd string, seq int32, src [
 		return nil, signRequestError(ctx, err)
 	}
 	defer resp.Body.Close()
-	if err := validateBareLoaderHTTPResponse(resp, p.bareLoaderOnly); err != nil {
-		return nil, err
-	}
 
 	if resp.StatusCode >= 300 && resp.StatusCode < 400 {
 		return nil, ErrRedirect

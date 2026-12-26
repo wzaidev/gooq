@@ -13,7 +13,6 @@ import (
 	loginservice "github.com/wzaidev/gooq/client/login"
 	"github.com/wzaidev/gooq/common"
 	"github.com/wzaidev/gooq/common/sign"
-	"github.com/wzaidev/gooq/signer"
 )
 
 func TestAppInfoProfiles(t *testing.T) {
@@ -151,31 +150,16 @@ func TestSignProviderSecretSourcesAndFormats(t *testing.T) {
 	})
 }
 
-func TestSignProviderPureEmbedded(t *testing.T) {
+func TestSignProviderRejectsUnknownFormat(t *testing.T) {
 	session, err := common.EmptySessionStore()
 	if err != nil {
 		t.Fatal(err)
 	}
 	session.UIN = 10001
 	info := common.AppInfoLinux54395
-
-	provider, err := newSignProvider(options{signFormat: "pure"}, info, session)
-	if runtime.GOOS != "linux" {
-		if provider != nil || !errors.Is(err, signer.ErrUnsupportedPureEnvironment) {
-			t.Fatalf("provider = %T, error = %v; want guarded platform rejection", provider, err)
-		}
-	} else if err != nil {
-		if errors.Is(err, signer.ErrUnsupportedPureEnvironment) {
-			t.Skipf("host has a known unsupported environment modifier: %v", err)
-		}
-		t.Fatal(err)
-	} else if _, ok := provider.(*sign.PureSignProvider); !ok {
-		t.Fatalf("provider = %T, want embedded pure provider", provider)
-	}
-
-	provider, err = newSignProvider(options{signFormat: "pure", signURL: "https://example.com"}, info, session)
+	provider, err := newSignProvider(options{signFormat: "pure", signURL: "https://example.com"}, info, session)
 	if err == nil || provider != nil {
-		t.Fatalf("provider = %T, %v; want sign-url rejection with pure format", provider, err)
+		t.Fatalf("provider = %T, %v; want unsupported format rejection", provider, err)
 	}
 }
 

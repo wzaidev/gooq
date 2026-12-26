@@ -61,7 +61,7 @@ func main() {
 	flag.DurationVar(&config.sessionRenewalTimeout, "renewal-timeout", 0, "renewal operation timeout (default 90s)")
 	flag.DurationVar(&config.sessionVerificationTimeout, "verification-timeout", 0, "unusual-device QR confirmation timeout (default 3m)")
 	flag.StringVar(&config.signURL, "sign-url", "", "sign service URL (required by fail-closed signing)")
-	flag.StringVar(&config.signFormat, "sign-format", "gooq-v1", "sign service format: gooq-v1, compat-v2, legacy, or pure (experimental embedded backend)")
+	flag.StringVar(&config.signFormat, "sign-format", "gooq-v1", "sign service format: gooq-v1, compat-v2, or legacy")
 	flag.StringVar(&config.signTokenEnv, "sign-token-env", defaultSignTokenEnvironment, "environment variable containing the sign service bearer token")
 	flag.StringVar(&config.signTokenFile, "sign-token-file", "", "file containing the sign service bearer token (instead of the environment)")
 	flag.Parse()
@@ -196,18 +196,8 @@ func newSignProvider(config options, info common.AppInfo, session *common.Sessio
 	if err != nil {
 		return nil, err
 	}
-	if config.signFormat == "pure" {
-		if config.signURL != "" {
-			return nil, errors.New("sign: -sign-url is not used with pure format")
-		}
-		provider, err := sign.NewPureSignProvider(info.CurrentVersion, qua)
-		if err != nil {
-			return nil, err
-		}
-		return provider, nil
-	}
 	if config.signURL == "" {
-		return nil, errors.New("sign: -sign-url is required for HTTP backends")
+		return nil, errors.New("sign: -sign-url is required")
 	}
 	token, err := loadSignToken(config)
 	if err != nil {
@@ -231,7 +221,7 @@ func newSignProvider(config options, info common.AppInfo, session *common.Sessio
 		}
 		return sign.NewAuthenticatedLegacySignProvider(config.signURL, token, info.CurrentVersion, qua)
 	default:
-		return nil, errors.New("sign: format must be gooq-v1, compat-v2, legacy, or pure")
+		return nil, errors.New("sign: format must be gooq-v1, compat-v2, or legacy")
 	}
 }
 

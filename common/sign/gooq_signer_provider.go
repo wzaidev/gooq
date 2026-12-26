@@ -82,7 +82,6 @@ type GooqSignerProvider struct {
 	isMacQUA        bool
 	protocolVersion string
 	client          *http.Client
-	bareLoaderOnly  bool
 	newRequestID    func() (string, error)
 }
 
@@ -121,20 +120,6 @@ func NewGooqSignerProvider(rawURL, token string, uin int64, guid, qua string, cl
 	}, nil
 }
 
-// NewBareLoaderGooqSignerProvider constructs an explicitly scoped research
-// provider that requires the pure-backend marker header.
-func NewBareLoaderGooqSignerProvider(rawURL, token string, uin int64, guid, qua string, clients ...*http.Client) (*GooqSignerProvider, error) {
-	provider, err := NewGooqSignerProvider(rawURL, token, uin, guid, qua, clients...)
-	if err != nil {
-		return nil, err
-	}
-	provider.bareLoaderOnly = true
-	return provider, nil
-}
-
-// BareLoaderOnly reports the immutable research-scope restriction.
-func (p *GooqSignerProvider) BareLoaderOnly() bool { return p != nil && p.bareLoaderOnly }
-
 func newGooqRequestID() (string, error) {
 	data := make([]byte, 16)
 	if _, err := rand.Read(data); err != nil {
@@ -146,11 +131,7 @@ func newGooqRequestID() (string, error) {
 }
 
 func (p *GooqSignerProvider) Sign(ctx context.Context, cmd string, seq int32, src []byte) (*SignResult, error) {
-	result, err := p.sign(ctx, cmd, seq, src)
-	if p.bareLoaderOnly && err != nil {
-		return nil, &SessionUnsupportedError{Cause: err}
-	}
-	return result, err
+	return p.sign(ctx, cmd, seq, src)
 }
 
 type gooqV1SignRequest struct {
@@ -211,9 +192,6 @@ func (p *GooqSignerProvider) sign(ctx context.Context, cmd string, seq int32, sr
 		return nil, fmt.Errorf("%w: %w", ErrOutcomeUnknown, signRequestError(ctx, err))
 	}
 	defer resp.Body.Close()
-	if err := validateBareLoaderHTTPResponse(resp, p.bareLoaderOnly); err != nil {
-		return nil, err
-	}
 	if resp.StatusCode >= 300 && resp.StatusCode < 400 {
 		return nil, &GooqSignerError{
 			HTTPStatus: resp.StatusCode, Code: "REDIRECT_NOT_ALLOWED", Category: "transport",

@@ -24,7 +24,6 @@ const (
 
 	SignerLagrangeV2 = "lagrange_v2"
 	SignerLegacy     = "legacy"
-	SignerPure       = "pure"
 )
 
 const maxPlanBytes = 1 << 20
@@ -143,13 +142,10 @@ func (p Plan) Validate() error {
 	if err := validateAppInfo(p.AppInfo); err != nil {
 		return err
 	}
-	if p.Signer.Kind != SignerLagrangeV2 && p.Signer.Kind != SignerLegacy && p.Signer.Kind != SignerPure {
-		return errors.New("livetest: signer.kind must be lagrange_v2, legacy, or pure")
+	if p.Signer.Kind != SignerLagrangeV2 && p.Signer.Kind != SignerLegacy {
+		return errors.New("livetest: signer.kind must be lagrange_v2 or legacy")
 	}
-	if p.Signer.Kind == SignerPure && (p.Signer.URLEnv != "" || p.Signer.TokenEnv != "") {
-		return errors.New("livetest: pure signer does not use url_env or token_env")
-	}
-	if p.Signer.Kind != SignerPure && !envNamePattern.MatchString(p.Signer.URLEnv) {
+	if !envNamePattern.MatchString(p.Signer.URLEnv) {
 		return errors.New("livetest: signer.url_env must be an environment variable name")
 	}
 	if p.Signer.TokenEnv != "" && !envNamePattern.MatchString(p.Signer.TokenEnv) {
