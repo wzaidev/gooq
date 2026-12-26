@@ -322,8 +322,25 @@ func TestBuildLightAppAndElementCollections(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	const want = "9a030d0a0901789c0300000000011200"
-	if got := hex.EncodeToString(encoded); got != want {
-		t.Fatalf("empty light app wire = %s, want %s", got, want)
+	// zlib's compressed representation of an empty payload varies between Go
+	// releases (stored vs fixed block), so assert round-trip semantics rather
+	// than a particular compressor byte sequence.
+	decodedEmpty, err := UnmarshalElement(encoded)
+	if err != nil {
+		t.Fatal(err)
+	}
+	emptyElement := childMessage(decodedEmpty, "lightAppElem")
+	compressedData := bytesField(emptyElement, "bytesData")
+	if len(compressedData) < 2 || compressedData[0] != 1 {
+		t.Fatalf("empty light app bytesData = %x", compressedData)
+	}
+	decodedPayload, err := decompressLightApp(compressedData)
+	if err != nil || decodedPayload != "" {
+		t.Fatalf("empty light app payload = %q, %v", decodedPayload, err)
+	}
+	if residual, present := emptyElement["bytesMsgResid"]; !present {
+		t.Fatalf("empty light app missing bytesMsgResid: %#v", emptyElement)
+	} else if bytesFieldValue, ok := residual.([]byte); !ok || len(bytesFieldValue) != 0 {
+		t.Fatalf("empty light app bytesMsgResid = %#v", residual)
 	}
 }
