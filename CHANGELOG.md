@@ -12,6 +12,7 @@
 - GOOQ Signer Standard 1.0: detailed Interface Format 1.0 (`/gooq/v1/health`, `/gooq/v1/sign`) and Protocol 1.0 (lifecycle, delivery/retry classification, worker generations, conformance), with `GooqSignerProvider` and `cmd/gooq -sign-format gooq-v1`.
 - Detailed signer documentation pages (standard overview, interface format, protocol, acknowledgements) and `ACKNOWLEDGEMENTS.md`.
 - Fixed v1 post-send worker ambiguity classification: `WorkerAmbiguousError` wrapping cancellation/timeout now always maps to `500 SIGNER_OUTCOME_UNKNOWN` (`delivery:"unknown"`), never pre-send `408`.
+- Optimized the native signing call layer: per-backend reuse of serialized command/body/output C buffers removes per-call C heap allocations, and output extraction uses a single Go allocation (`signer/native_linux.go`, `signer/native_output.go`).
 - CI workflow, contributing, security, conduct, notices and issue templates.
 - Isolated native worker mode (`--worker-isolation`) with dedicated IPC descriptors, bounded admission, crash/OOM/timeout isolation and no replay of ambiguous requests.
 

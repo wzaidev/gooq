@@ -17,8 +17,6 @@ import (
 	"unsafe"
 )
 
-const nativeOutputSize = 0x300
-
 var nativeProcess struct {
 	sync.Mutex
 	attempted bool
@@ -28,6 +26,15 @@ var nativeProcess struct {
 type nativeBackend struct {
 	profile Profile
 	mu      sync.Mutex
+
+	// Sign is serialized by mu, so the C call can reuse these buffers instead
+	// of allocating/freeing command, body and output memory on every call.
+	// Each buffer is a separate allocation containing bytes only (no Go
+	// pointers), so passing pointers into it to cgo does not point at any Go
+	// pointer. C never retains them after neoluna_sign returns.
+	commandBuf *[257]byte // max command length 256 + trailing NUL
+	outputBuf  *[nativeOutputSize]byte
+	bodyBuf    []byte
 }
 
 // OpenNative verifies all files before the first dlopen. The native shim has
@@ -60,7 +67,11 @@ func openVerifiedNative(module VerifiedModule) (Backend, error) {
 		detail := C.GoString(C.neoluna_error())
 		return nil, fmt.Errorf("signer: native module initialization failed (%d): %s", int(result), detail)
 	}
-	return &nativeBackend{profile: cloneProfile(module.profile)}, nil
+	return &nativeBackend{
+		profile:    cloneProfile(module.profile),
+		commandBuf: new([257]byte),
+		outputBuf:  new([nativeOutputSize]byte),
+	}, nil
 }
 
 func (b *nativeBackend) Version() string      { return b.profile.Version }
@@ -73,41 +84,30 @@ func (b *nativeBackend) Sign(command string, sequence int32, body []byte) (Signa
 	b.mu.Lock()
 	defer b.mu.Unlock()
 
-	nativeCommand := C.CString(command)
-	defer C.free(unsafe.Pointer(nativeCommand))
-	// Allocate one extra byte so even an empty packet has a non-nil C pointer.
-	nativeBody := C.malloc(C.size_t(len(body) + 1))
-	if nativeBody == nil {
-		return Signature{}, errors.New("signer: native input allocation failed")
+	copy(b.commandBuf[:], command)
+	b.commandBuf[len(command)] = 0
+
+	// Keep one extra byte so even an empty packet has a non-nil C pointer.
+	if cap(b.bodyBuf) < len(body)+1 {
+		b.bodyBuf = make([]byte, len(body)+1)
+	} else {
+		b.bodyBuf = b.bodyBuf[:len(body)+1]
 	}
-	defer C.free(nativeBody)
 	if len(body) != 0 {
-		copy(unsafe.Slice((*byte)(nativeBody), len(body)), body)
+		copy(b.bodyBuf, body)
+	} else {
+		b.bodyBuf[0] = 0
 	}
-	nativeOutput := C.malloc(nativeOutputSize)
-	if nativeOutput == nil {
-		return Signature{}, errors.New("signer: native output allocation failed")
-	}
-	defer C.free(nativeOutput)
 
 	result := C.neoluna_sign(
-		nativeCommand,
-		(*C.uchar)(nativeBody),
+		(*C.char)(unsafe.Pointer(&b.commandBuf[0])),
+		(*C.uchar)(unsafe.Pointer(&b.bodyBuf[0])),
 		C.int(len(body)),
 		C.int(sequence),
-		(*C.uchar)(nativeOutput),
+		(*C.uchar)(unsafe.Pointer(&b.outputBuf[0])),
 	)
 	if result != 0 {
 		return Signature{}, ErrSignatureUnavailable
 	}
-	output := unsafe.Slice((*byte)(nativeOutput), nativeOutputSize)
-	signature := Signature{
-		Token: append([]byte(nil), output[0:0+int(output[0xff])]...),
-		Extra: append([]byte(nil), output[0x100:0x100+int(output[0x1ff])]...),
-		Sign:  append([]byte(nil), output[0x200:0x200+int(output[0x2ff])]...),
-	}
-	if len(signature.Sign) == 0 {
-		return Signature{}, ErrSignatureUnavailable
-	}
-	return signature, nil
+	return decodeNativeOutput(b.outputBuf[:])
 }

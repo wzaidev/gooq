@@ -37,6 +37,13 @@ This page is informational. It does not alter any license terms. Legally binding
 
 - The community-packaged official Linux QQ RPM release was used to reproduce the `3.2.35-54395` module profile during local acceptance and hash verification. See `docs/local-signer-acceptance.md` for recorded evidence.
 
+## Additional signing implementation reference
+
+### ntqq-sign-server (Micuks)
+
+- **Contribution**: Self-hosted native signer implementation used as a reference for evaluating call-layer signing performance, native-call serialization and compatibility HTTP endpoints. Its legacy 32-byte hybrid/pure-cipher cache was evaluated and intentionally not adopted; see `docs/ntqq-sign-server-evaluation.md`.
+- **License**: AGPL-3.0.
+
 ## Tooling and ecosystem
 
 - **Go standard library and toolchain** — the implementation and tests use pure Go dependencies only (plus cgo for the Linux native shim).
