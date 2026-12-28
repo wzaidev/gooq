@@ -99,6 +99,17 @@ jobs:
           else
             tar -czf "${NAME}.tar.gz" "${NAME}"
             sha256sum "${NAME}.tar.gz" > "${NAME}.tar.gz.sha256"
+            if [ "${NATIVE_CGO}" = "1" ]; then
+              # Standalone PCQQ native signer asset (Linux amd64 only).
+              SIGNER_NAME="gooq-signer-${TAG}-${GOOS}-${GOARCH}"
+              mkdir -p "${SIGNER_NAME}/scripts"
+              cp "${NAME}/gooq-signer" "${SIGNER_NAME}/gooq-signer"
+              cp ../scripts/fetch-qq-module.sh "${SIGNER_NAME}/scripts/fetch-qq-module.sh"
+              cp ../LICENSE ../NOTICE.md ../ACKNOWLEDGEMENTS.md "${SIGNER_NAME}/"
+              chmod 0755 "${SIGNER_NAME}/gooq-signer" "${SIGNER_NAME}/scripts/fetch-qq-module.sh"
+              tar -czf "${SIGNER_NAME}.tar.gz" "${SIGNER_NAME}"
+              sha256sum "${SIGNER_NAME}.tar.gz" > "${SIGNER_NAME}.tar.gz.sha256"
+            fi
           fi
       - uses: actions/upload-artifact@v4
         with:

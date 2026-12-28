@@ -29,6 +29,10 @@ jobs:
         run: go vet ./...
       - name: Build commands
         run: go build ./cmd/...
+      - name: Signer module fetch script syntax
+        run: |
+          bash -n scripts/fetch-qq-module.sh
+          bash scripts/fetch-qq-module.sh --help >/dev/null
 
   docs:
     name: VitePress site
