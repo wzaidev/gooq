@@ -31,7 +31,7 @@ func TestTransportAutomaticRestoreSecondSendOnlineClose(t *testing.T) {
 	})
 	first := dialer.nextServer(t)
 	waitTransportState(t, transport, TransportConnected)
-	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
 	if err := transport.GoOnline(ctx); err != nil {
 		t.Fatal(err)

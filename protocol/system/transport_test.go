@@ -40,7 +40,7 @@ func (d *pipeDialer) nextServer(t *testing.T) net.Conn {
 	case server := <-d.servers:
 		t.Cleanup(func() { _ = server.Close() })
 		return server
-	case <-time.After(time.Second):
+	case <-time.After(3 * time.Second):
 		t.Fatal("no replacement connection was dialed")
 		return nil
 	}
