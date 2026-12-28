@@ -18,6 +18,8 @@
 - CI workflow, contributing, security, conduct, notices and issue templates.
 - Isolated native worker mode (`--worker-isolation`) with dedicated IPC descriptors, bounded admission, crash/OOM/timeout isolation and no replay of ambiguous requests.
 
+- Added `PCClient.Disconnect` / `AndroidBot.Disconnect` (and `androidlogin.Client.Disconnect`): stop local background work and close the transport without `PreOffline`/`UnRegister`, preserving saved session credentials for `Login` to resume; CLI adds `-exit-mode disconnect|offline` with `disconnect` as the default normal exit.
+
 ### Changed
 
 - Module imports and command names migrated from upstream legacy naming to gooq naming.

@@ -33,6 +33,7 @@ type options struct {
 	deviceName    string
 	preload       bool
 	once          bool
+	exitMode      string
 	signURL       string
 	signFormat    string
 	signTokenEnv  string
@@ -53,7 +54,8 @@ func main() {
 	flag.Int64Var(&config.expectedUIN, "uin", 0, "expected QQ account UIN (required for a fresh session)")
 	flag.StringVar(&config.deviceName, "device-name", "", "fresh-session device name (existing sessions are not renamed)")
 	flag.BoolVar(&config.preload, "preload", false, "preload friends, groups and group members after login")
-	flag.BoolVar(&config.once, "once", false, "login and then cleanly unregister instead of waiting for a signal")
+	flag.BoolVar(&config.once, "once", false, "login and exit instead of waiting for a signal (see -exit-mode)")
+	flag.StringVar(&config.exitMode, "exit-mode", "disconnect", "normal exit behavior: disconnect (close transport without UnRegister; resumable session) or offline (clean UnRegister)")
 	flag.BoolVar(&config.sessionRenewal, "session-renewal", false, "opt in to coordinated credential renewal and unusual-device verification")
 	flag.DurationVar(&config.sessionRenewalInterval, "renewal-interval", 0, "renewal interval (default 2h; early-only jitter is subtracted)")
 	flag.DurationVar(&config.sessionRenewalJitter, "renewal-jitter", 0, "maximum early-only renewal jitter (default 10m)")
@@ -74,6 +76,13 @@ func main() {
 }
 
 func run(ctx context.Context, config options) error {
+	exitMode := config.exitMode
+	if exitMode == "" {
+		exitMode = "disconnect"
+	}
+	if exitMode != "disconnect" && exitMode != "offline" {
+		return errors.New("client: -exit-mode must be disconnect or offline")
+	}
 	appInfo, err := appInfo(config.app)
 	if err != nil {
 		return err
@@ -175,7 +184,10 @@ func run(ctx context.Context, config options) error {
 			return errors.Join(fmt.Errorf("%w: %s", system.ErrForcedOffline, reason), cleanupErr)
 		}
 	}
-	return bot.Offline(context.Background())
+	if exitMode == "offline" {
+		return bot.Offline(context.Background())
+	}
+	return bot.Disconnect(context.Background())
 }
 
 func newSignProvider(config options, info common.AppInfo, session *common.SessionStore, expectedUINs ...int64) (sign.SignProvider, error) {

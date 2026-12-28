@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"errors"
 	"os"
 	"path/filepath"
@@ -160,6 +161,12 @@ func TestSignProviderRejectsUnknownFormat(t *testing.T) {
 	provider, err := newSignProvider(options{signFormat: "pure", signURL: "https://example.com"}, info, session)
 	if err == nil || provider != nil {
 		t.Fatalf("provider = %T, %v; want unsupported format rejection", provider, err)
+	}
+}
+
+func TestExitModeValidation(t *testing.T) {
+	if err := run(context.Background(), options{exitMode: "bogus"}); err == nil || !strings.Contains(err.Error(), "-exit-mode") {
+		t.Fatalf("invalid exit mode error = %v", err)
 	}
 }
 

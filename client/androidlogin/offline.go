@@ -38,3 +38,21 @@ func (c *Client) Offline(ctx context.Context) error {
 	closeErr := c.Transport.Close(context.WithoutCancel(ctx))
 	return errors.Join(preErr, offlineErr, closeErr)
 }
+
+// Disconnect stops local online work and closes the transport without running
+// PreOffline or the server-side UnRegister service. It models an abrupt network
+// interruption: no planned logout packet is sent and saved session credentials
+// remain available for a later Login to resume.
+func (c *Client) Disconnect(ctx context.Context) error {
+	if c == nil || c.Transport == nil {
+		return ErrTransportUnavailable
+	}
+	if ctx == nil {
+		return errors.New("androidlogin: nil disconnect context")
+	}
+	c.loginMu.Lock()
+	defer c.loginMu.Unlock()
+	c.loggedIn.Store(false)
+	c.stopEvents()
+	return c.Transport.Close(context.WithoutCancel(ctx))
+}

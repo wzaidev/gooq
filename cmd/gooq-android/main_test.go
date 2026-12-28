@@ -17,6 +17,12 @@ func TestLiveCLIRequiresSignProvider(t *testing.T) {
 	}
 }
 
+func TestExitModeValidation(t *testing.T) {
+	if err := run(context.Background(), options{exitMode: "bogus"}); err == nil {
+		t.Fatal("invalid exit mode was accepted")
+	}
+}
+
 func TestAppInfoProfiles(t *testing.T) {
 	for _, name := range []string{"phone", "pad", "harmony"} {
 		if _, err := appInfo(name); err != nil {

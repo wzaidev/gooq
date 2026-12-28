@@ -327,6 +327,28 @@ func (c *PCClient) Offline(ctx context.Context) error {
 	return errors.Join(preErr, offlineErr, closeErr)
 }
 
+// Disconnect stops local background work and closes the transport without
+// running PreOffline or the server-side UnRegister (Offline) service. It
+// models an abrupt network interruption: the server receives no planned
+// logout packet, and saved session credentials remain available for a later
+// Login to resume. A server-forced offline session only finishes cleanup.
+func (c *PCClient) Disconnect(ctx context.Context) error {
+	if ctx == nil {
+		return errors.New("client: nil disconnect context")
+	}
+	c.StopSessionMaintenance()
+	ctx = c.maintenanceBypass(ctx)
+	release, err := c.acquireLifecycle(ctx)
+	if err != nil {
+		return err
+	}
+	defer release()
+	c.loggedIn.Store(false)
+	c.stopFaceRefresh()
+	c.stopEvents()
+	return c.Transport.Close(context.WithoutCancel(ctx))
+}
+
 func (c *PCClient) publishClosed() {
 	c.lifecycleMu.Lock()
 	c.closed = true

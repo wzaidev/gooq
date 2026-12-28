@@ -208,6 +208,13 @@ func (b *AndroidBot) Offline(ctx context.Context) error {
 	return b.Client.Offline(ctx)
 }
 
+// Disconnect closes the transport without sending the server-side UnRegister
+// packet, preserving the saved session for a later Login to resume.
+func (b *AndroidBot) Disconnect(ctx context.Context) error {
+	defer b.stopFaceRefresh()
+	return b.Client.Disconnect(ctx)
+}
+
 // Close stops bot background work before closing the underlying transport.
 func (b *AndroidBot) Close(ctx context.Context) error {
 	// Publish terminal state before stopping face work so no completion can

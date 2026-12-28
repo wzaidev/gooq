@@ -13,6 +13,13 @@ go run ./cmd/gooq \
 
 `-app` 支持 `linux`、`linux-46494`、`linux-54395`、`mac`、`mac-52194`。签名 token 从环境变量（默认 `GOOQ_SIGN_TOKEN`）或受保护文件读取，不接受命令行 token。
 
+`-exit-mode` 控制正常退出（信号退出或 `-once`）：
+
+| 值 | 行为 |
+|---|---|
+| `disconnect`（默认） | 停止本地任务并关闭连接，不发送 `UnRegister`，保留会话供下次启动恢复 |
+| `offline` | 执行 `PreOffline` 并发送 `UnRegister`，明确下线 |
+
 `-sign-format`：
 
 | 值 | 说明 |
@@ -31,7 +38,7 @@ go run ./cmd/gooq-android \
   -sign-url http://127.0.0.1:8080
 ```
 
-`-app` 支持 `phone`、`pad`、`harmony`；没有 session 时会交互式读取账号/密码。
+`-app` 支持 `phone`、`pad`、`harmony`；没有 session 时会交互式读取账号/密码。`-exit-mode` 同样支持 `disconnect`（默认，不发 `UnRegister`）和 `offline`（明确下线）。
 
 ## `gooq-signer`
 

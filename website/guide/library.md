@@ -15,8 +15,12 @@ androidBot, err := gooq.NewAndroidBot(ctx, android.AppInfoAndroidPhone, androidS
 
 1. 在 `Start`/`Login` 前创建 `SubscribeEvents()`，每个订阅者有独立有界队列。
 2. 按需注册 `OnEvent`；二维码事件包含展示所需的 URL/PNG，不要写入日志。
-3. 退出时调用 `Offline`；强制离线后不得重放待定操作。
+3. 退出语义：
+   - `Offline`：执行 `PreOffline` 并发送 `StatusService.UnRegister`，是明确下线；
+   - `Disconnect`：不运行 `PreOffline`、不发送 `UnRegister`，只停止本地后台任务并关闭连接，模拟网络中断；保存的会话凭据保留，下次 `Login` 会优先用已有 `A2` 执行 `Register` 恢复在线，失败时再用 `A1` 走 `EasyLogin` 续约，只有会话失效才回退二维码登录。
+   - 强制离线后不得重放待定操作。
 4. 续期默认关闭，显式启用后会 drain 活跃请求、拒绝新请求、失败停止而不自动循环。
+5. 减少风控只能依赖正常会话行为、稳定设备信息和合规使用；`Disconnect`/会话恢复不能保证不被 QQ 风控。
 
 ## 错误策略
 

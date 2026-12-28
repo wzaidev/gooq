@@ -26,6 +26,7 @@ type options struct {
 	password    string
 	sessionPath string
 	once        bool
+	exitMode    string
 	signURL     string
 }
 
@@ -35,7 +36,8 @@ func main() {
 	flag.Int64Var(&config.uin, "uin", 0, "QQ number for a new session")
 	flag.StringVar(&config.password, "password", "", "password for a new session or to override the saved value")
 	flag.StringVar(&config.sessionPath, "session", "gooq-android-session.json", "Android session JSON path")
-	flag.BoolVar(&config.once, "once", false, "login and then cleanly unregister instead of waiting for a signal")
+	flag.BoolVar(&config.once, "once", false, "login and exit instead of waiting for a signal (see -exit-mode)")
+	flag.StringVar(&config.exitMode, "exit-mode", "disconnect", "normal exit behavior: disconnect (close transport without UnRegister; resumable session) or offline (clean UnRegister)")
 	flag.StringVar(&config.signURL, "sign-url", "", "optional Android sign service base URL")
 	flag.Parse()
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -47,6 +49,13 @@ func main() {
 }
 
 func run(ctx context.Context, config options) error {
+	exitMode := config.exitMode
+	if exitMode == "" {
+		exitMode = "disconnect"
+	}
+	if exitMode != "disconnect" && exitMode != "offline" {
+		return errors.New("client: -exit-mode must be disconnect or offline")
+	}
 	if config.signURL == "" {
 		return errors.New("sign: -sign-url is required for the fail-closed live CLI")
 	}
@@ -127,7 +136,10 @@ func run(ctx context.Context, config options) error {
 			return errors.Join(fmt.Errorf("%w: %s", system.ErrForcedOffline, reason), cleanupErr)
 		}
 	}
-	return bot.Offline(context.Background())
+	if exitMode == "offline" {
+		return bot.Offline(context.Background())
+	}
+	return bot.Disconnect(context.Background())
 }
 
 func readLine(reader *bufio.Reader, prompt string) (string, error) {
