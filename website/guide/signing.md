@@ -43,7 +43,31 @@ gooq-signer（HTTP 父进程，127.0.0.1:8080）
 
 未验证的文件、未知 offset 或 profile 不匹配都会失败关闭，不会加载猜测的模块。
 
-### 2.2 生成 token
+### 2.2 自动下载并提取模块（可选）
+
+仓库提供脚本 `scripts/fetch-qq-module.sh`，在 Linux 上自动下载固定版本官方 QQ 包、校验包 SHA-256、提取模块文件、校验每个成员哈希并生成 `module.json`：
+
+```bash
+bash scripts/fetch-qq-module.sh \
+  --profile 3.2.35-54395 \
+  --output /opt/gooq-signer/module
+```
+
+支持自动准备的固定 profile：
+
+| profile | 包格式 | 包 SHA-256 |
+|---|---|---|
+| `3.2.35-54395` | RPM | `dfd8d3dd6b699e5f1ad6855e4f3e5a6a76683d4cfeaf0052f5514c26e6aa5077` |
+| `3.2.36-55123` | DEB | `92336673431dee3a06f5bb5143bac0127617515c10383e712791106ad3314a9f` |
+
+- 脚本只把下载包当作传输载体：先校验包 SHA-256，再校验 `wrapper.node`、`libbugly.so`、`libcrbase.so` 的固定哈希，任一不匹配立即失败，不写入输出目录。
+- 需要 `curl` 或 `wget`、`sha256sum`（或 `shasum`）；DEB 需要 `dpkg-deb` 或 `bsdtar`，RPM 需要 `bsdtar` 或 `rpm2cpio`+`cpio`。
+- 已缓存/离线包可通过 `--package ./QQ-3.2.35-54395-amd64.rpm` 传入，仍会校验固定哈希。
+- 输出目录默认拒绝覆盖已有模块文件；确认覆盖需加 `--force`。
+- `3.2.19-39038` 目前没有固定包下载源与包哈希，脚本会明确拒绝；请手动准备该 profile，或使用上面的 `3.2.35-54395` / `3.2.36-55123`。
+- 官方 QQ 模块文件不会提交进仓库；脚本也不会修改任何系统目录，请把输出目录放到受保护的部署路径。
+
+### 2.3 生成 token
 
 参考服务端要求 64 位小写十六进制 token（32 字节随机）：
 
@@ -74,6 +98,19 @@ go run ./cmd/gooq-signer \
 - `--worker-isolation`：父进程不 `dlopen`，通过专用 IPC 在隔离 worker 中执行 native 签名（推荐生产）。
 - `-listen`：只接受字面 loopback IP + 端口（默认 `127.0.0.1:8080`）。
 - 服务端只有 native 后端；pure/bare-loader 签名已移除，不再有 `-backend pure`、`pure` sign-format、research fixture 构建标签或 scope 响应头。
+
+发布 `v*` tag 时，Release 除了全平台归档，还会额外生成独立的 **`gooq-signer-<tag>-linux-amd64.tar.gz`**（含 `.sha256`），归档内包含：
+
+```text
+gooq-signer-<tag>-linux-amd64/
+  gooq-signer
+  scripts/fetch-qq-module.sh
+  LICENSE
+  NOTICE.md
+  ACKNOWLEDGEMENTS.md
+```
+
+只有 Linux amd64 归档包含可用的 native signer；其他平台的 `gooq-signer` 是 fail-closed stub，不提供 native 后端。
 
 ## 4. 先检查健康状态
 

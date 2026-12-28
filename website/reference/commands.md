@@ -56,6 +56,16 @@ go run ./cmd/gooq-signer \
 
 服务端只有 native 后端；`--worker-isolation` 是 native 的隔离 worker 模式（推荐生产）。详细字段与行为见[标准总览](../reference/signer-standard.md)、[接口格式](../reference/signer-interface.md)和[协议](../reference/signer-protocol.md)；相关项目见[致谢](../reference/acknowledgements.md)。
 
+## `fetch-qq-module.sh`
+
+```bash
+bash scripts/fetch-qq-module.sh \
+  --profile 3.2.35-54395 \
+  --output /opt/gooq-signer/module
+```
+
+自动下载并校验固定 profile 的官方 Linux QQ 包，提取 `wrapper.node`、`libbugly.so`、`libcrbase.so` 并生成 `module.json`；支持 `3.2.35-54395` 与 `3.2.36-55123`，可用 `--package` 指定已下载的包，`--force` 覆盖已有四个模块文件。`3.2.19-39038` 没有固定下载源，需手动准备。独立发行包 `gooq-signer-<tag>-linux-amd64.tar.gz` 已内置此脚本。
+
 ## `gooq-acceptance`
 
 ```bash

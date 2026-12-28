@@ -43,7 +43,13 @@ go run ./cmd/gooq-signer -directory /path/to/module -version 3.2.35-54395 -token
 go run ./cmd/gooq-acceptance -plan plan.json
 ```
 
-`gooq` 默认使用新的 `gooq-v1` 签名接口；`gooq-signer` 只有 native 后端，支持 pinned profiles `3.2.19-39038`、`3.2.35-54395`、`3.2.36-55123`，推荐 `--worker-isolation`。pure/bare-loader 签名已移除。
+`gooq` 默认使用新的 `gooq-v1` 签名接口；`gooq-signer` 只有 native 后端，支持 pinned profiles `3.2.19-39038`、`3.2.35-54395`、`3.2.36-55123`，推荐 `--worker-isolation`。pure/bare-loader 签名已移除。Release 的 `v*` tag 会额外发布独立的 `gooq-signer-<tag>-linux-amd64.tar.gz`。
+
+自动准备官方模块目录（Linux，`3.2.35-54395` / `3.2.36-55123`）：
+
+```bash
+bash scripts/fetch-qq-module.sh --profile 3.2.35-54395 --output /opt/gooq-signer/module
+```
 
 ## 文档
 

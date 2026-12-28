@@ -13,6 +13,8 @@
 - Detailed signer documentation pages (standard overview, interface format, protocol, acknowledgements) and `ACKNOWLEDGEMENTS.md`.
 - Fixed v1 post-send worker ambiguity classification: `WorkerAmbiguousError` wrapping cancellation/timeout now always maps to `500 SIGNER_OUTCOME_UNKNOWN` (`delivery:"unknown"`), never pre-send `408`.
 - Optimized the native signing call layer: per-backend reuse of serialized command/body/output C buffers removes per-call C heap allocations, and output extraction uses a single Go allocation (`signer/native_linux.go`, `signer/native_output.go`).
+- Standalone Linux amd64 native signer release asset `gooq-signer-<tag>-linux-amd64.tar.gz` alongside the full platform archives, containing `gooq-signer`, `scripts/fetch-qq-module.sh`, `LICENSE`, `NOTICE.md` and `ACKNOWLEDGEMENTS.md`.
+- `scripts/fetch-qq-module.sh`: downloads pinned official Linux QQ packages for `3.2.35-54395` / `3.2.36-55123`, verifies package and member SHA-256 hashes, extracts `wrapper.node`/`libbugly.so`/`libcrbase.so`, and writes `module.json`.
 - CI workflow, contributing, security, conduct, notices and issue templates.
 - Isolated native worker mode (`--worker-isolation`) with dedicated IPC descriptors, bounded admission, crash/OOM/timeout isolation and no replay of ambiguous requests.
 

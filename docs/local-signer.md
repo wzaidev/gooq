@@ -55,6 +55,14 @@ The required manifest declarations are shown below. Additional provenance fields
 
 `signer.VerifyModule` performs manifest parsing and streaming SHA-256 verification in Go. Profile selection comes from the manifest, or from an explicit matching `--version`; it is never inferred from module bytes. The version, exact offset string, declared hashes, actual module hash, dependency declarations, and actual dependency hashes must all match. Verification finishes before the first `dlopen`.
 
+For Linux deployments of profiles `3.2.35-54395` and `3.2.36-55123`, `scripts/fetch-qq-module.sh` automates downloading a pinned package, verifying its package SHA-256 and member hashes, extracting the three native files, and writing `module.json`:
+
+```sh
+bash scripts/fetch-qq-module.sh --profile 3.2.35-54395 --output /opt/gooq-signer/module
+```
+
+The script accepts `--package` for an already downloaded package (still hash-checked) and requires `--force` to overwrite existing module files. `3.2.19-39038` has no pinned package URL/hash and must be prepared manually. Tagged releases also publish a standalone `gooq-signer-<tag>-linux-amd64.tar.gz` containing the signer, this script, and license/notice files.
+
 ## Build prerequisites
 
 Native signing requires **Linux x86-64, cgo, a C compiler, and the runtime libraries needed by the module**. The copied shim directly uses `libdl` and `libgnutls.so.30`. On Debian 12, the NeoLuna reference deployment installs GCC, libc development headers, `libgnutls30`, and the module's other runtime libraries. On Debian 13, the corresponding verified package names include `libgnutls30t64` and `libvips42t64`. Use the operating system's signed packages; do not disable package or TLS verification.
