@@ -28,6 +28,7 @@ jobs:
           PUSH_AFTER: ${{ github.event.after }}
         run: |
           set -euo pipefail
+          RANGE=""
           if [ "${EVENT_NAME}" = "pull_request" ]; then
             if [ -n "${PR_TITLE:-}" ]; then
               printf 'PR\t%s\n' "${PR_TITLE}" | python3 .github/scripts/check_gitmoji.py
@@ -36,6 +37,9 @@ jobs:
           elif [ -n "${PUSH_BEFORE:-}" ] && [ "${PUSH_BEFORE}" != "0000000000000000000000000000000000000000" ] && git merge-base --is-ancestor "${PUSH_BEFORE}" "${PUSH_AFTER}" 2>/dev/null; then
             RANGE="${PUSH_BEFORE}..${PUSH_AFTER}"
           else
-            RANGE="${PUSH_AFTER}"
+            # Force-push / rewritten history: validate the new tip only instead
+            # of re-walking historical commits that predate Gitmoji enforcement.
+            git log -1 --format='%H%x09%s' "${PUSH_AFTER}" | python3 .github/scripts/check_gitmoji.py
+            exit 0
           fi
           git log --format='%H%x09%s' "${RANGE}" | python3 .github/scripts/check_gitmoji.py
