@@ -12,8 +12,9 @@ import (
 )
 
 const (
-	RootForwardFileName = "MultiMsg"
-	forwardAppName      = "com.tencent.multimsg"
+	RootForwardFileName     = "MultiMsg"
+	forwardAppName          = "com.tencent.multimsg"
+	maxLightAppPayloadBytes = 4 << 20
 )
 
 // EncodeNestedResID composes an outer resource ID and a PbMultiMsgItem
@@ -143,8 +144,12 @@ func decompressLightApp(data []byte) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("message: open zlib payload: %w", err)
 	}
-	decompressed, readErr := io.ReadAll(reader)
+	limited := &io.LimitedReader{R: reader, N: int64(maxLightAppPayloadBytes) + 1}
+	decompressed, readErr := io.ReadAll(limited)
 	closeErr := reader.Close()
+	if len(decompressed) > maxLightAppPayloadBytes {
+		return "", fmt.Errorf("message: inflated light app payload exceeds %d bytes", maxLightAppPayloadBytes)
+	}
 	if readErr != nil {
 		return "", fmt.Errorf("message: inflate zlib payload: %w", readErr)
 	}

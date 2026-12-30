@@ -2,6 +2,8 @@ package message
 
 import (
 	"bytes"
+	"compress/gzip"
+	"strings"
 	"testing"
 
 	acidifyschemas "github.com/wzaidev/gooq/protocol/schemas/acidify"
@@ -103,6 +105,25 @@ func TestSendLongMessageTempSceneUsesNonGroupRouting(t *testing.T) {
 	groupUin, _ := send["groupUin"].(int64)
 	if send["msgType"] != int32(3) || groupUin != 0 {
 		t.Fatalf("TEMP sendReq = %#v, want msgType=3 and groupUin=0", send)
+	}
+}
+
+func TestGzipUncompressRejectsOversizedPayload(t *testing.T) {
+	var encoded bytes.Buffer
+	writer := gzip.NewWriter(&encoded)
+	chunk := make([]byte, 1<<20)
+	for written := 0; written < MaxLongMessageBytes+1; {
+		n := min(len(chunk), MaxLongMessageBytes+1-written)
+		if _, err := writer.Write(chunk[:n]); err != nil {
+			t.Fatal(err)
+		}
+		written += n
+	}
+	if err := writer.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := gzipUncompress(encoded.Bytes()); err == nil || !strings.Contains(err.Error(), "exceeds") {
+		t.Fatalf("error = %v, want payload size rejection", err)
 	}
 }
 

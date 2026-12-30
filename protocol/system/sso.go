@@ -50,10 +50,16 @@ const (
 	EncryptWithEmptyKey EncryptType = 2
 )
 
+// MaxInflatedPayload bounds a compressed SSO response payload after zlib
+// inflation. This prevents decompression bombs from forcing unbounded memory
+// allocation or CPU work in the transport decode path.
+const MaxInflatedPayload = 32 << 20
+
 var (
 	ErrUnknownProtocol = errors.New("sso: unrecognized protocol")
 	ErrUnknownAuthFlag = errors.New("sso: unrecognized auth flag")
 	ErrInvalidFrame    = errors.New("sso: invalid frame")
+	ErrPayloadTooLarge = errors.New("sso: inflated payload too large")
 )
 
 // PacketParameters contains the connection-bound identity and ticket material.
@@ -324,17 +330,9 @@ func decodeDecrypted(decrypted []byte) (SsoResponse, error) {
 		return zero, fmt.Errorf("%w: %d trailing payload bytes", ErrInvalidFrame, body.Remaining())
 	}
 	if isCompressed {
-		zr, err := zlib.NewReader(bytes.NewReader(payload))
+		inflated, err := inflatePayload(payload)
 		if err != nil {
-			return zero, fmt.Errorf("sso: open compressed payload: %w", err)
-		}
-		inflated, readErr := io.ReadAll(zr)
-		closeErr := zr.Close()
-		if readErr != nil {
-			return zero, fmt.Errorf("sso: decompress payload: %w", readErr)
-		}
-		if closeErr != nil {
-			return zero, fmt.Errorf("sso: finish compressed payload: %w", closeErr)
+			return zero, err
 		}
 		payload = inflated
 	}
@@ -343,6 +341,26 @@ func decodeDecrypted(decrypted []byte) (SsoResponse, error) {
 		response.Extra = &extra
 	}
 	return response, nil
+}
+
+func inflatePayload(payload []byte) ([]byte, error) {
+	zr, err := zlib.NewReader(bytes.NewReader(payload))
+	if err != nil {
+		return nil, fmt.Errorf("sso: open compressed payload: %w", err)
+	}
+	limited := &io.LimitedReader{R: zr, N: int64(MaxInflatedPayload) + 1}
+	inflated, readErr := io.ReadAll(limited)
+	closeErr := zr.Close()
+	if len(inflated) > MaxInflatedPayload {
+		return nil, fmt.Errorf("%w: exceeds %d bytes", ErrPayloadTooLarge, MaxInflatedPayload)
+	}
+	if readErr != nil {
+		return nil, fmt.Errorf("sso: decompress payload: %w", readErr)
+	}
+	if closeErr != nil {
+		return nil, fmt.Errorf("sso: finish compressed payload: %w", closeErr)
+	}
+	return inflated, nil
 }
 
 // DecodeFrame validates the outer length and decodes a complete SSO frame.

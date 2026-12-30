@@ -257,6 +257,32 @@ func TestDecodeErrorResponseAndMalformedInput(t *testing.T) {
 	}
 }
 
+func compressedOversizePayload(t *testing.T, size int) []byte {
+	t.Helper()
+	var b bytes.Buffer
+	zw := zlib.NewWriter(&b)
+	chunk := make([]byte, 1<<20)
+	for written := 0; written < size; {
+		n := min(len(chunk), size-written)
+		if _, err := zw.Write(chunk[:n]); err != nil {
+			t.Fatal(err)
+		}
+		written += n
+	}
+	if err := zw.Close(); err != nil {
+		t.Fatal(err)
+	}
+	return b.Bytes()
+}
+
+func TestDecodeRejectsOversizedInflatedPayload(t *testing.T) {
+	p := testParameters()
+	packet := makeResponseWire(t, 12, EncryptNone, p.D2Key, 1, 0, "bomb", "", compressedOversizePayload(t, MaxInflatedPayload+1), true, false)
+	if _, err := Decode(packet, p.D2Key); !errors.Is(err, ErrPayloadTooLarge) {
+		t.Fatalf("error = %v, want ErrPayloadTooLarge", err)
+	}
+}
+
 func TestEncodeRejectsInvalidModesAndKeys(t *testing.T) {
 	p := testParameters()
 	if _, err := Encode(p, PacketRequest{RequestType: 99}); err == nil {

@@ -19,14 +19,22 @@ func gzipCompress(input []byte) ([]byte, error) {
 	return out.Bytes(), nil
 }
 
+// MaxLongMessageBytes bounds the decompressed payload of a fetched long
+// message/forward archive to prevent gzip bombs from exhausting memory.
+const MaxLongMessageBytes = 32 << 20
+
 func gzipUncompress(input []byte) ([]byte, error) {
 	reader, err := gzip.NewReader(bytes.NewReader(input))
 	if err != nil {
 		return nil, fmt.Errorf("message: open gzip: %w", err)
 	}
 	reader.Multistream(false)
-	output, readErr := io.ReadAll(reader)
+	limited := &io.LimitedReader{R: reader, N: MaxLongMessageBytes + 1}
+	output, readErr := io.ReadAll(limited)
 	closeErr := reader.Close()
+	if len(output) > MaxLongMessageBytes {
+		return nil, fmt.Errorf("message: decompressed long message exceeds %d bytes", MaxLongMessageBytes)
+	}
 	if readErr != nil {
 		return nil, fmt.Errorf("message: decompress gzip: %w", readErr)
 	}

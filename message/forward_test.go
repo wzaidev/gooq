@@ -2,16 +2,38 @@ package message
 
 import (
 	"bytes"
+	"compress/zlib"
 	"context"
 	"encoding/binary"
 	"errors"
 	"math/rand"
 	"reflect"
+	"strings"
 	"testing"
 
 	schemas "github.com/wzaidev/gooq/protocol/schemas/acidify"
 	"github.com/wzaidev/gooq/wire"
 )
+
+func TestDecompressLightAppRejectsOversizedPayload(t *testing.T) {
+	var encoded bytes.Buffer
+	encoded.WriteByte(1)
+	writer := zlib.NewWriter(&encoded)
+	chunk := make([]byte, 1<<20)
+	for written := 0; written < maxLightAppPayloadBytes+1; {
+		n := min(len(chunk), maxLightAppPayloadBytes+1-written)
+		if _, err := writer.Write(chunk[:n]); err != nil {
+			t.Fatal(err)
+		}
+		written += n
+	}
+	if err := writer.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := decompressLightApp(encoded.Bytes()); err == nil || !strings.Contains(err.Error(), "exceeds") {
+		t.Fatalf("error = %v, want payload size rejection", err)
+	}
+}
 
 func TestIncomingForwardJSONAndNestedResID(t *testing.T) {
 	payload := forwardJSON("", "inner-file", "inner-uniseq")
