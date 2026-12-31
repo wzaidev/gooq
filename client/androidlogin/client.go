@@ -21,6 +21,7 @@ import (
 	"github.com/wzaidev/gooq/crypto/pow"
 	"github.com/wzaidev/gooq/event"
 	"github.com/wzaidev/gooq/highway"
+	"github.com/wzaidev/gooq/message"
 	datalinemodel "github.com/wzaidev/gooq/protocol/dataline"
 	"github.com/wzaidev/gooq/protocol/service"
 	systemservice "github.com/wzaidev/gooq/protocol/service/system"
@@ -55,6 +56,10 @@ type Options struct {
 	HighwayClient              *http.Client
 	OnEvent                    func(event.Event)
 	OnEventError               func(error)
+	// MessageMetaStore optionally records parsed incoming message metadata
+	// (msgId <-> sequence mapping) for bridge/adapter layers. The caller owns
+	// the store and should Flush or Close it on shutdown.
+	MessageMetaStore *message.MetaStore
 }
 
 // LoginOptions mirrors Acidify's optional preloadContacts argument.
@@ -109,6 +114,7 @@ type Client struct {
 	datalineContext    *datalinemodel.DatalineContext
 	eventEmitter       func(event.Event)
 	eventErrorHandler  func(error)
+	messageMetaStore   *message.MetaStore
 	eventMu            sync.Mutex
 	eventCancel        context.CancelFunc
 	eventDone          chan struct{}
@@ -143,6 +149,7 @@ func New(parent context.Context, appInfo android.AppInfo, session *android.Sessi
 		now: func() int64 { return time.Now().Unix() }, pow548: pow.GenerateTlv548, preload: options.Preload,
 		postOnlineHook: options.PostOnline, eventFlow: event.NewFlow(),
 		rawPacketFlow: system.NewRawPacketFlow(), datalineContext: datalinemodel.NewDatalineContext(),
+		messageMetaStore: options.MessageMetaStore,
 	}
 	provider := system.ParameterFunc(client.parameters)
 	hooks := system.LifecycleHooks{

@@ -44,6 +44,13 @@ This page is informational. It does not alter any license terms. Legally binding
 - **Contribution**: Self-hosted native signer implementation used as a reference for evaluating call-layer signing performance, native-call serialization and compatibility HTTP endpoints. Its legacy 32-byte hybrid/pure-cipher cache was evaluated and intentionally not adopted; see `docs/ntqq-sign-server-evaluation.md`.
 - **License**: AGPL-3.0.
 
+## Additional protocol implementation reference
+
+### waylay-qq-bridge (Micuks)
+
+- **Contribution**: Pure-JS NTQQ protocol stack used as a reference for transport receive buffering, reconnect push-dedup handling and durable `msgId ↔ sequence` metadata indexing; the decompression and transport hardening findings fed the GOOQ signer/transport review, and the metadata index design was adapted as `message.MetaStore`. See `docs/waylay-qq-bridge-evaluation.md`.
+- **License**: Apache-2.0.
+
 ## Tooling and ecosystem
 
 - **Go standard library and toolchain** — the implementation and tests use pure Go dependencies only (plus cgo for the Linux native shim).

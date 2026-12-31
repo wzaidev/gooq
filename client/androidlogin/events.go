@@ -58,6 +58,18 @@ func (c *Client) emitEvent(value event.Event) {
 	if c.forcedOfflineError() != nil {
 		return
 	}
+	if c.messageMetaStore != nil {
+		switch messageEvent := value.(type) {
+		case event.MessageReceiveEvent:
+			if messageEvent.Message != nil {
+				c.messageMetaStore.RecordIncomingMessage(messageEvent.Message)
+			}
+		case *event.MessageReceiveEvent:
+			if messageEvent != nil && messageEvent.Message != nil {
+				c.messageMetaStore.RecordIncomingMessage(messageEvent.Message)
+			}
+		}
+	}
 	c.publishEvent(value)
 }
 

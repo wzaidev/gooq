@@ -44,6 +44,13 @@ gooq 以及 GOOQ 签名服务器标准 1.0 建立在一批开源项目和社区�
 - **贡献**：自托管 native 签名服务器实现；作为调用层签名性能、原生命名调用串行化与兼容 HTTP 接口的参考。其旧版 32 字节 hybrid/pure-cipher 缓存经过评估后未采用；评估记录见仓库 `docs/ntqq-sign-server-evaluation.md`。
 - **许可**：AGPL-3.0。
 
+## 其他协议实现参考
+
+### waylay-qq-bridge（Micuks）
+
+- **贡献**：纯 JS NTQQ 协议栈；作为 TCP 接收缓冲、重连 push 去重和持久化 `msgId ↔ sequence` 元数据索引的参考。评估结论促成 gooq 协议解压上限与传输加固，其消息元数据索引设计被适配为 `message.MetaStore`；详见仓库 `docs/waylay-qq-bridge-evaluation.md`。
+- **许可**：Apache-2.0。
+
 ## 工具与生态
 
 - **Go 标准库与工具链**：实现与测试仅依赖 Go 标准库（Linux native shim 使用 cgo）。

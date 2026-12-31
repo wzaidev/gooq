@@ -24,3 +24,16 @@ The review identified one concrete gap shared by both implementations: unbounded
 `message/snowluma` already had output budgets (`MaxRichCardOutputBytes`, `MaxRichCardMessageOutputBytes`). Tests cover each limit with compressed payloads larger than the allowed output.
 
 gooq's protocol transport already has stronger request disposition tracking, per-session push history, configurable frame bounds, bounded retry/backoff, parallel Highway upload with ACK validation, and fail-closed signing; those were not changed.
+
+## Follow-up: borrowed message metadata index
+
+Waylay's protocol-layer `msg-store.js` was the main remaining piece worth borrowing. gooq now provides `message.MetaStore` (`message/meta_store.go`):
+
+- stores `MessageMeta` (`msgId`, chat type, group/peer identifiers, message/client sequence, random, timestamp) with a `DefaultMetaStoreMaxEntries = 5000` bound;
+- maintains a reverse `(chatType, peerKey, msgSeq) -> msgId` index with ownership protection when entries are updated/evicted;
+- optional `Retain` pruning handles both Unix seconds and millisecond timestamps;
+- optional debounced background flush (`DefaultMetaStoreFlushDebounce`) writes schema v1 JSON atomically via a same-directory temp file + rename with `0600` permissions, reloads on `OpenMetaStore`, and returns errors for corrupt/unsupported files;
+- `SyntheticMessageID` and `RecordIncomingMessage` mirror Waylay's synthetic ID / incoming metadata mapping;
+- `PCOptions.MessageMetaStore` and Android `Options.MessageMetaStore` optionally auto-record parsed `MessageReceiveEvent` metadata. The caller owns flush/close lifecycle.
+
+Waylay's QQ频道 implementation remains kernel-mode only (`GuildService` not present in `WAYLAY_MODE=protocol`), so there is no protocol-level guild code to port; gooq still has no QQ Guild/Channel protocol service.

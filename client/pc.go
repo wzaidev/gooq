@@ -42,7 +42,11 @@ type PCOptions struct {
 	OnCacheError               func(error)
 	OnEvent                    func(event.Event)
 	OnEventError               func(error)
-	MinLogLevel                logging.Level
+	// MessageMetaStore optionally records parsed incoming message metadata
+	// (msgId <-> sequence mapping) for bridge/adapter layers. The caller owns
+	// the store and should Flush or Close it on shutdown.
+	MessageMetaStore *message.MetaStore
+	MinLogLevel      logging.Level
 	// MinLogLevelSet distinguishes an explicit Verbose value from an omitted
 	// zero option. Nonzero MinLogLevel values remain backward compatible.
 	MinLogLevelSet  bool
@@ -87,6 +91,7 @@ type PCClient struct {
 	datalineContext    *datalinemodel.DatalineContext
 	eventEmitter       func(event.Event)
 	eventErrorHandler  func(error)
+	messageMetaStore   *message.MetaStore
 	eventMu            sync.Mutex
 	eventCancel        context.CancelFunc
 	eventDone          chan struct{}
@@ -135,6 +140,7 @@ func NewPC(parent context.Context, appInfo common.AppInfo, session *common.Sessi
 		datalineContext:   datalinemodel.NewDatalineContext(),
 		cacheErrorHandler: options.OnCacheError,
 		minLogLevel:       minLogLevel, logHandler: options.LogHandler,
+		messageMetaStore: options.MessageMetaStore,
 	}
 	if options.SessionMaintenance.Enabled {
 		maintenance, err := newSessionMaintenance(client, options.SessionMaintenance, options.OnSessionMaintenanceError)

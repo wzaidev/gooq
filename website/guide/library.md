@@ -22,6 +22,26 @@ androidBot, err := gooq.NewAndroidBot(ctx, android.AppInfoAndroidPhone, androidS
 4. 续期默认关闭，显式启用后会 drain 活跃请求、拒绝新请求、失败停止而不自动循环。
 5. 减少风控只能依赖正常会话行为、稳定设备信息和合规使用；`Disconnect`/会话恢复不能保证不被 QQ 风控。
 
+## 消息元数据索引
+
+桥接/适配层可以启用可选的持久化消息元数据索引（借鉴自 waylay-qq-bridge）：
+
+```go
+store, err := message.OpenMetaStore(message.MetaStoreOptions{
+    FilePath: "msg-store.json",
+    MaxEntries: 5000,
+    Retain: 7 * 24 * time.Hour,
+})
+if err != nil { return err }
+defer store.Close()
+
+pc, err := gooq.NewPC(ctx, common.AppInfoLinux54395, session, signer, gooq.PCOptions{
+    MessageMetaStore: store,
+})
+```
+
+启用后，解析成功的 `MessageReceiveEvent` 会自动记录 `msgId ↔ (chatType, peer, msgSeq)` 及 `clientSeq/random/timestamp`；可用 `store.Get(msgId)`、`store.ResolveMsgIDBySeq(...)` 查询。存储是有界 LRU、可选过期清理、debounce 原子写盘（`0600`），调用方负责 `Flush`/`Close`。Android 的 `Options.MessageMetaStore` 同样支持。
+
 ## 错误策略
 
 live 默认 `SigningFailClosed`。只有明确审核的离线兼容场景才能显式开启 `AllowUnsignedCompatibility`；它不是签名成功，也不应出现在生产 CLI 默认配置。
